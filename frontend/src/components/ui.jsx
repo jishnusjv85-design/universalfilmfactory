@@ -18,6 +18,18 @@ export const ReelMark = ({ size = 34 }) => (
   </svg>
 );
 
+/* Official UCF logo (transparent cut-out, for dark backgrounds) */
+export const Logo = ({ className = '', size = 'sm' }) => (
+  <img
+    className={className}
+    src={size === 'lg' ? '/brand/ucf-logo-640.webp' : '/brand/ucf-logo-240.webp'}
+    width={size === 'lg' ? 640 : 240}
+    height={size === 'lg' ? 469 : 176}
+    alt="Universal Cinema Factory"
+    decoding="async"
+  />
+);
+
 const hash = (s = '') => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const ARTS = ['sun', 'beams', 'arch'];
 

@@ -156,7 +156,7 @@ export function PrebookPage() {
           <TicketExplainer pricing={pricing} compact />
         </div>
       </section>
-      <section className="section" style={{ background: 'var(--velvet-deep)' }}>
+      <section className="section section--stage">
         <div className="wrap">
           <div className="section-head"><h2>Open for pre-booking</h2></div>
           {!films ? <Loading /> : open.length === 0 ? (

@@ -48,7 +48,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" style={{ background: 'var(--velvet-deep)' }} aria-labelledby="play-h">
+      <section className="section section--stage" aria-labelledby="play-h">
         <div className="wrap play-layout">
           <div>
             <h2 id="play-h" style={{ marginBottom: '1.25rem' }}>UCF Play</h2>
@@ -80,7 +80,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="cta-band" style={{ background: 'linear-gradient(180deg, var(--velvet), var(--curtain))' }}>
+      <section className="cta-band">
         <div className="wrap">
           <h2>Twelve seats. One thousand rupees.</h2>
           <Link to="/prebook" className="btn btn--bulb">Pre-book for ₹100</Link>

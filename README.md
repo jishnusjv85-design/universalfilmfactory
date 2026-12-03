@@ -66,6 +66,16 @@ Create your admin: register on the site, then `npm run make-admin -- you@example
 
 ### Option A — Docker on any VPS (recommended)
 
+One command on Ubuntu with nginx (installs Docker, starts API + MongoDB, adds the nginx site for
+`api.universalcinemafactory.com`, gets SSL). Safe to re-run for updates:
+
+```bash
+git -C /opt/ucf pull || git clone https://github.com/jishnusjv85-design/universalfilmfactory.git /opt/ucf
+sudo bash /opt/ucf/backend/deploy.sh
+```
+
+Manual equivalent:
+
 ```bash
 cd backend
 cp .env.example .env     # set JWT_SECRET, CORS_ORIGINS, Razorpay keys

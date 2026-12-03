@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Lenis from 'lenis';
 import { useApp } from '../lib/store.jsx';
 import { DEMO } from '../lib/api.js';
-import { ReelMark } from './ui.jsx';
+import { Logo } from './ui.jsx';
 
 const LINKS = [
   { to: '/films', label: 'Films' },
@@ -65,7 +65,10 @@ function Leader() {
             </svg>
             <span className="leader__num">{n}</span>
           </div>
-          <p className="leader__name">Universal Cinema Factory presents</p>
+          <div className="leader__name">
+            <Logo className="leader__logo" size="lg" />
+            <span>presents</span>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -88,11 +91,7 @@ function Nav() {
     <>
       <header className={`nav ${solid || open ? 'nav--solid' : ''}`}>
         <Link to="/" className="brand" aria-label="Universal Cinema Factory home">
-          <ReelMark />
-          <span>
-            Universal Cinema Factory
-            <small>Kozhikode, Kerala</small>
-          </span>
+          <Logo className="brand__logo" />
         </Link>
         <nav className="nav__links" aria-label="Main">
           {LINKS.map((l) => <NavLink key={l.to} to={l.to}>{l.label}</NavLink>)}
@@ -127,7 +126,10 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="wrap">
-        <p className="footer__big" aria-hidden="true">Universal Cinema Factory</p>
+        <div className="footer__brand">
+          <Logo className="footer__logo" size="lg" />
+          <p className="muted">Films made in Kozhikode for every screen.</p>
+        </div>
         <div className="footer__cols">
           <div>
             <h4>Watch</h4>

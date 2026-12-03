@@ -1,0 +1,140 @@
+# Universal Cinema Factory — web application
+
+Promo videos, film pre-booking (₹100 → ₹900 → 12 tickets), pay-per-title streaming (UCF Play: ₹10 short / ₹20 film / ₹50 whole series), and a legacy gallery.
+
+```
+ucf/
+├── frontend/   React 18 + Vite, framer-motion + Lenis animations  → deploy on Vercel
+└── backend/    Node 20 + Express + MongoDB + Razorpay              → Docker / PM2 / Vercel
+```
+
+The two are deployed separately. The frontend only needs one variable, `VITE_API_URL`.
+
+---
+
+## 1. Business rules (as built)
+
+| Rule | Where it lives |
+|---|---|
+| Pre-booking opens when a film's stage is **Shooting** (also allowed in **In the edit** and **Release date set**). Closed for **Announced** and **In theatres**. | `backend/src/routes/bookings.js` |
+| Step 1: pay **₹100** → booking is `reserved`. | same |
+| Admin sets the release date (Studio admin → Films → *Set release date*). That opens the **₹900** balance for everyone with a reservation. | `routes/admin.js` → `confirm-release` |
+| Step 2: pay ₹900 → booking is `confirmed` and **12 unique ticket codes** (with QR) are issued. | `services/payments.js` → `markPaid` |
+| After the release date is set, new visitors can also pay **₹1,000 in one go**. | `bookings.js` (`payFull`) |
+| Theatre staff admit a ticket by code (Studio admin → *Admit tickets*). Each code works once. A `theatre` role can do this without full admin access. | `routes/admin.js` → `tickets/redeem` |
+| UCF Play: short ₹10, film ₹20, series ₹50 (all episodes). The video URL is **never sent** to the browser until the user has paid. | `routes/catalog.js` → `/content/:slug/stream` |
+| Every price is set in env vars on the server; the UI reads them from `/api/pricing`. | `backend/.env` |
+
+Payments are idempotent: the effect (reserve / issue tickets / unlock) is applied once, whether it arrives from the checkout callback or the Razorpay webhook.
+
+---
+
+## 2. Run locally
+
+```bash
+# backend (needs MongoDB on 27017, or use docker compose below)
+cd backend
+cp .env.example .env          # PAYMENT_MODE=mock is fine for local testing
+npm install
+npm run seed                  # demo films, UCF Play titles, gallery
+npm run dev                   # http://localhost:4000/api/health
+
+# frontend
+cd ../frontend
+cp .env.example .env.local
+echo "VITE_API_URL=http://localhost:4000" > .env.local
+npm install
+npm run dev                   # http://localhost:5173
+```
+
+Create your admin: register on the site, then `npm run make-admin -- you@example.com` in `backend/`.
+
+**Demo mode:** if `VITE_API_URL` is empty, the frontend runs with no backend at all. Data lives in the browser, payments open a simulated pay sheet, and a small "Demo mode" badge is shown. Demo admin login: `admin@ucf.demo` / `admin123`. Use this to show the client the full flow on Vercel today.
+
+---
+
+## 3. Deploy the frontend on Vercel
+
+1. Push the repo to GitHub, then on Vercel: **Add New → Project → import repo**.
+2. **Root Directory:** `frontend`. Framework is detected as Vite (`vercel.json` is included; it also handles SPA routes such as `/films/ninth-reel`).
+3. Environment variable: `VITE_API_URL=https://api.yourdomain.com` (leave empty for demo mode).
+4. Deploy. Add your domain under **Settings → Domains**.
+
+---
+
+## 4. Deploy the backend (pick one)
+
+### Option A — Docker on any VPS (recommended)
+
+```bash
+cd backend
+cp .env.example .env     # set JWT_SECRET, CORS_ORIGINS, Razorpay keys
+docker compose up -d --build              # API on :4000 + MongoDB with a persistent volume
+docker compose exec api node src/seed.js  # optional demo content
+```
+
+Put nginx in front (`nginx.conf.example`) and run `certbot --nginx -d api.yourdomain.com`.
+
+### Option B — PM2 without Docker
+
+```bash
+cd backend && npm ci --omit=dev
+cp .env.example .env     # MONGODB_URI → Atlas or local mongod
+pm2 start ecosystem.config.cjs && pm2 save && pm2 startup
+```
+
+### Option C — Vercel serverless (zero servers)
+
+1. Create a free MongoDB Atlas cluster; allow access from `0.0.0.0/0`.
+2. New Vercel project from the same repo, **Root Directory:** `backend`.
+3. Add all variables from `.env.example` (with `MONGODB_URI` = Atlas string).
+4. The API is then at `https://<backend-project>.vercel.app/api/...` — use that origin as the frontend's `VITE_API_URL`.
+
+Fine for launch traffic. Move to Option A if you need long-running jobs (notifications, video processing).
+
+### Check a deployment
+
+With `PAYMENT_MODE=mock`, run the end-to-end check (registers a user, reserves, confirms a release, pays the balance, issues and redeems a ticket, buys a series):
+
+```bash
+API=https://api.yourdomain.com ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=... node smoke-test.mjs
+```
+
+Then switch `PAYMENT_MODE=razorpay`.
+
+---
+
+## 5. Razorpay
+
+1. Dashboard → **Account & Settings → API keys** → generate. Put them in `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`. Start with **test** keys.
+2. Dashboard → **Webhooks** → add `https://api.yourdomain.com/api/payments/webhook`, events `payment.captured` and `order.paid`, and set a secret → `RAZORPAY_WEBHOOK_SECRET`.
+3. Set `PAYMENT_MODE=razorpay` and restart.
+
+UPI, cards, netbanking and wallets all work through the standard Checkout.
+
+---
+
+## 6. Replace before launch
+
+Everything below is placeholder content so the site looks complete in the demo:
+
+- **Videos and thumbnails** — Google's public sample bucket (Blender open movies, CC-BY). Replace with UCF promos in Studio admin.
+- **Gallery photos** — random stock photos from picsum.photos. Upload real stills to your storage/CDN and paste URLs in Studio admin → Gallery.
+- **Timeline milestones** (2010, 2012, …) — `frontend/src/components/sections.jsx` → `MILESTONES`.
+- **Contact email/phone** — `frontend/src/components/Layout.jsx` footer.
+- **Director/cast names** — Studio admin → Films.
+- **Posters** — without an image, a poster is generated from the film's two colours. Add a poster URL to use real key art.
+
+## 7. Recommended for production
+
+- **Video protection:** paid URLs are hidden until purchase, but a plain MP4 link can be shared once someone has it. Host paid titles on **Bunny Stream**, **Cloudflare Stream** or **S3 + CloudFront signed URLs** (HLS) and have `/content/:slug/stream` return short-lived signed URLs.
+- **Login by mobile OTP** (MSG91 / Twilio / Firebase) is more natural for this audience than passwords.
+- **Notifications** when a release date is set — the hook point is marked in `routes/admin.js` (`confirm-release`). WhatsApp or SMS works best.
+- **GST invoices** and a written refund policy for the ₹100 reservation.
+
+## 8. Decisions to confirm with the client
+
+1. What happens to the ₹100 if a customer never pays the balance — refund, credit, or forfeit?
+2. Can one person make several bookings for the same film? (Currently yes.)
+3. UCF Play access: lifetime (current default) or limited, e.g. 30 days? Set with `ACCESS_DAYS`.
+4. List of partner theatres, and whether theatre staff get their own `theatre` logins for scanning tickets.

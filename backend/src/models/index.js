@@ -1,0 +1,149 @@
+import mongoose from 'mongoose';
+
+const { Schema, model, models } = mongoose;
+const opts = { timestamps: true, toJSON: { virtuals: true, versionKey: false } };
+
+/* ---------- Users ---------- */
+const userSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    phone: { type: String, trim: true },
+    city: { type: String, trim: true },
+    passwordHash: { type: String, required: true, select: false },
+    role: { type: String, enum: ['user', 'admin', 'theatre'], default: 'user' },
+  },
+  opts
+);
+
+/* ---------- Films (theatrical releases that can be pre-booked) ---------- */
+// Status lifecycle: announced -> shooting -> post_production -> release_confirmed -> released
+const filmSchema = new Schema(
+  {
+    slug: { type: String, required: true, unique: true },
+    title: { type: String, required: true },
+    tagline: String,
+    synopsis: String,
+    genre: [String],
+    language: { type: String, default: 'Malayalam' },
+    director: String,
+    cast: [String],
+    status: {
+      type: String,
+      enum: ['announced', 'shooting', 'post_production', 'release_confirmed', 'released'],
+      default: 'announced',
+    },
+    releaseDate: Date, // set when status becomes release_confirmed
+    prebookOpen: { type: Boolean, default: true },
+    prebookLimit: { type: Number, default: 0 }, // 0 = unlimited bookings
+    poster: String,
+    backdrop: String,
+    palette: [String], // two colours used for the generated poster when no image is set
+    promos: [{ title: String, videoUrl: String, thumbnail: String, kind: { type: String, default: 'teaser' } }],
+    featured: { type: Boolean, default: false },
+    order: { type: Number, default: 0 },
+  },
+  opts
+);
+
+/* ---------- Bookings (₹100 reservation + ₹900 balance = 12 tickets) ---------- */
+const ticketSchema = new Schema(
+  {
+    code: { type: String, required: true },
+    redeemedAt: Date,
+    theatre: String,
+  },
+  { _id: false }
+);
+
+const bookingSchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    film: { type: Schema.Types.ObjectId, ref: 'Film', required: true, index: true },
+    // pending -> reserved (₹100 paid) -> confirmed (₹1000 paid, tickets issued) ; cancelled
+    status: { type: String, enum: ['pending', 'reserved', 'confirmed', 'cancelled'], default: 'pending' },
+    amountPaid: { type: Number, default: 0 },
+    reference: { type: String, unique: true },
+    tickets: [ticketSchema],
+    reservedAt: Date,
+    confirmedAt: Date,
+  },
+  opts
+);
+
+/* ---------- Streaming catalogue (pay per title) ---------- */
+const episodeSchema = new Schema(
+  { title: String, number: Number, duration: String, videoUrl: String },
+  { _id: true }
+);
+
+const contentSchema = new Schema(
+  {
+    slug: { type: String, required: true, unique: true },
+    title: { type: String, required: true },
+    type: { type: String, enum: ['short', 'film', 'series'], required: true },
+    synopsis: String,
+    genre: [String],
+    language: { type: String, default: 'Malayalam' },
+    duration: String,
+    year: Number,
+    poster: String,
+    thumbnail: String,
+    palette: [String],
+    trailerUrl: String, // free to watch
+    videoUrl: { type: String, select: false }, // paid — only returned by /stream after purchase
+    episodes: { type: [episodeSchema], select: false },
+    episodeCount: { type: Number, default: 0 },
+    published: { type: Boolean, default: true },
+    order: { type: Number, default: 0 },
+  },
+  opts
+);
+
+const purchaseSchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    content: { type: Schema.Types.ObjectId, ref: 'Content', required: true },
+    amount: Number,
+    expiresAt: Date, // null = lifetime
+  },
+  opts
+);
+purchaseSchema.index({ user: 1, content: 1 });
+
+/* ---------- Payments (one row per gateway order) ---------- */
+const paymentSchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    purpose: { type: String, enum: ['reservation', 'balance', 'full', 'content'], required: true },
+    refId: { type: Schema.Types.ObjectId, required: true }, // booking or content id
+    amount: { type: Number, required: true }, // rupees
+    orderId: { type: String, required: true, unique: true },
+    paymentId: String,
+    status: { type: String, enum: ['created', 'paid', 'failed'], default: 'created' },
+    provider: { type: String, default: 'razorpay' },
+    appliedAt: Date,
+  },
+  opts
+);
+
+/* ---------- Gallery / legacy ---------- */
+const gallerySchema = new Schema(
+  {
+    title: String,
+    caption: String,
+    year: Number,
+    image: String,
+    category: { type: String, default: 'on-set' },
+    order: { type: Number, default: 0 },
+  },
+  opts
+);
+
+export const User = models.User || model('User', userSchema);
+export const Film = models.Film || model('Film', filmSchema);
+export const Booking = models.Booking || model('Booking', bookingSchema);
+export const Content = models.Content || model('Content', contentSchema);
+export const Purchase = models.Purchase || model('Purchase', purchaseSchema);
+export const Payment = models.Payment || model('Payment', paymentSchema);
+export const GalleryItem = models.GalleryItem || model('GalleryItem', gallerySchema);

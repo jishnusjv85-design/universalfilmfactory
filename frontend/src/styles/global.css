@@ -1,26 +1,30 @@
 /* ==========================================================================
-   Universal Cinema Factory — design tokens
-   Velvet-seat maroon, projector light, marquee-bulb amber, ticket-stub paper.
+   Universal Cinema Factory — design tokens, taken from the official logo:
+   studio black, logo red, film-strip emerald and polished gold trim.
    ========================================================================== */
 :root {
-  --velvet: #24060f;
-  --velvet-deep: #160309;
-  --velvet-up: #3d0c1f;
-  --curtain: #9b1239;
-  --rose: #ff4f7b;
-  --light: #fff3e2;
-  --light-dim: rgba(255, 241, 220, 0.68);
-  --light-faint: rgba(255, 241, 220, 0.14);
-  --bulb: #ffb84d;
-  --bulb-hot: #ffd98a;
-  --gold: linear-gradient(120deg, #ffe7ad 0%, #ffbf55 38%, #f2902f 72%, #ffcf7a 100%);
-  --spot-warm: radial-gradient(60% 55% at 85% 0%, rgba(255, 79, 123, 0.22), transparent 70%);
-  --spot-gold: radial-gradient(45% 50% at 0% 100%, rgba(255, 184, 77, 0.14), transparent 70%);
-  --stub: #ead9b5;
-  --stub-ink: #3a1d10;
+  --velvet: #0c0a09;
+  --velvet-deep: #070605;
+  --velvet-up: #1a1512;
+  --red: #e3241b;
+  --red-deep: #9e1014;
+  --curtain: #c4161c;
+  --green: #1c9a4a;
+  --green-deep: #0b4f26;
+  --rose: #e3241b;
+  --light: #f8f0e0;
+  --light-dim: rgba(248, 240, 224, 0.7);
+  --light-faint: rgba(248, 240, 224, 0.13);
+  --bulb: #ecc05a;
+  --bulb-hot: #ffe08a;
+  --gold: linear-gradient(115deg, #fff1bf 0%, #ecc05a 28%, #b8862b 50%, #f6d77a 68%, #c99a37 100%);
+  --spot-warm: radial-gradient(55% 55% at 88% 0%, rgba(227, 36, 27, 0.22), transparent 70%);
+  --spot-gold: radial-gradient(45% 55% at 0% 100%, rgba(28, 154, 74, 0.18), transparent 70%);
+  --stub: #efe4cc;
+  --stub-ink: #1d1410;
   --black: #000;
-  --ok: #8fd694;
-  --err: #ff8a7a;
+  --ok: #5fd38a;
+  --err: #ff7a6e;
 
   --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --body: 'Familjen Grotesk', system-ui, sans-serif;
@@ -47,8 +51,8 @@ html.lenis, html.lenis body { height: auto; }
 body {
   margin: 0;
   background:
-    radial-gradient(1100px 700px at 90% -5%, rgba(255, 79, 123, 0.16), transparent 65%),
-    radial-gradient(900px 600px at -10% 30%, rgba(255, 184, 77, 0.07), transparent 60%),
+    radial-gradient(1100px 700px at 92% -8%, rgba(227, 36, 27, 0.17), transparent 65%),
+    radial-gradient(900px 650px at -12% 28%, rgba(28, 154, 74, 0.11), transparent 60%),
     var(--velvet);
   color: var(--light);
   font-family: var(--body);
@@ -509,3 +513,79 @@ tr:last-child td { border-bottom: 0; }
 .leader__logo { width: min(46vw, 220px); height: auto; }
 .footer__brand { display: grid; gap: 1rem; justify-items: start; margin-bottom: 3rem; }
 .footer__logo { width: min(70vw, 300px); height: auto; }
+
+/* ==========================================================================
+   Brand palette overrides (from the logo): red letters, gold trim, emerald ring
+   ========================================================================== */
+.btn--bulb {
+  background: linear-gradient(180deg, #f2412f 0%, #d11c16 55%, #a81110 100%);
+  color: #fff7e8; border-color: transparent;
+  box-shadow: inset 0 0 0 1.5px #ecc05a, inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 30px -10px rgba(227, 36, 27, 0.75);
+}
+.btn--bulb:hover {
+  background: linear-gradient(180deg, #ff5340 0%, #e3241b 55%, #b81512 100%);
+  box-shadow: inset 0 0 0 1.5px #ffe08a, inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 12px 40px -8px rgba(227, 36, 27, 0.9);
+}
+.btn--light { background: var(--light); color: #120d0a; }
+.paysheet .btn--bulb { box-shadow: inset 0 0 0 1.5px #c99a37, 0 8px 20px -8px rgba(227, 36, 27, 0.6); }
+
+.nav--solid { background: rgba(10, 8, 7, 0.85); box-shadow: 0 1px 0 rgba(236, 192, 90, 0.16); }
+.nav__links a.active { background: rgba(236, 192, 90, 0.13); color: var(--bulb-hot); }
+
+.hero__shade {
+  background: linear-gradient(180deg, rgba(7, 6, 5, 0.1) 0%, rgba(7, 6, 5, 0.05) 40%, rgba(12, 10, 9, 0.96) 100%),
+    linear-gradient(90deg, rgba(7, 6, 5, 0.75) 0%, transparent 60%),
+    radial-gradient(65% 55% at 82% 18%, rgba(227, 36, 27, 0.2), transparent 70%);
+}
+.hero__fallback {
+  background: radial-gradient(ellipse at 74% 26%, #b5141a 0, transparent 48%), radial-gradient(ellipse at 22% 88%, #0f6b33 0, transparent 46%),
+    radial-gradient(ellipse at 50% 50%, rgba(236, 192, 90, 0.25) 0, transparent 40%), #0a0807;
+}
+.hero__title .line:nth-child(2) { filter: drop-shadow(0 0 36px rgba(236, 192, 90, 0.35)); }
+
+.chip i { background: var(--bulb); box-shadow: 0 0 10px var(--bulb); }
+.chip--shooting i { background: var(--red); box-shadow: 0 0 10px var(--red); }
+.chip--release_confirmed i, .chip--released i { background: #2bd068; box-shadow: 0 0 10px #2bd068; }
+
+.board { background: linear-gradient(90deg, #050404, #1a0b09 30%, #0b1d12 70%, #050404); }
+.board__item b { color: var(--bulb-hot); text-shadow: 0 0 18px rgba(236, 192, 90, 0.55); }
+
+.prebook {
+  background: radial-gradient(55% 45% at 50% 64%, rgba(236, 192, 90, 0.13), transparent 70%),
+    linear-gradient(180deg, transparent 0%, #0b2a17 50%, transparent 100%);
+}
+.section--stage { background: var(--spot-warm), var(--spot-gold), linear-gradient(180deg, #080706, #0f0c0a); }
+
+.ticket__price { color: var(--curtain); }
+.stub--on {
+  background: linear-gradient(150deg, #23b057 0%, #12733a 55%, #0b4f26 100%);
+  border-color: #0b4f26; box-shadow: inset 0 0 0 1px rgba(236, 192, 90, 0.55), 0 6px 16px -8px rgba(5, 40, 20, 0.9);
+  color: #eafff1;
+}
+
+.ratecard { background: radial-gradient(80% 120% at 100% 0%, rgba(227, 36, 27, 0.16), transparent 60%), radial-gradient(70% 100% at 0% 100%, rgba(28, 154, 74, 0.12), transparent 60%), #0a0807; }
+.ratecard__row { border-bottom-color: rgba(236, 192, 90, 0.16); }
+.ratecard__price { filter: drop-shadow(0 0 14px rgba(236, 192, 90, 0.4)); }
+
+.title-card__price { background: var(--gold); color: #1d1410; }
+.title-card__price--owned { background: var(--green); color: #fff; }
+
+.tab[aria-pressed='true'] { background: var(--gold); color: #1d1410; border-color: transparent; }
+.progress span { background: linear-gradient(90deg, var(--green), #ecc05a); box-shadow: 0 0 12px rgba(28, 154, 74, 0.6); }
+.stages li.done { border-color: var(--green); }
+.stages li.now { border-color: var(--bulb); color: var(--bulb-hot); }
+
+.booking, .stat, .editor { background: linear-gradient(160deg, #1f1915, #110e0c); border: 1px solid rgba(236, 192, 90, 0.16); }
+.film-hero__bg::after { background: linear-gradient(0deg, var(--velvet) 5%, rgba(12, 10, 9, 0.55) 60%, rgba(12, 10, 9, 0.2)); }
+
+.cta-band {
+  background: radial-gradient(50% 80% at 88% 100%, rgba(236, 192, 90, 0.3), transparent 70%),
+    radial-gradient(45% 70% at 0% 0%, rgba(28, 154, 74, 0.3), transparent 70%),
+    linear-gradient(160deg, #4a0709, #b5141a 58%, #6d0a0d);
+}
+.cta-band .btn--bulb { background: linear-gradient(180deg, #fff1bf, #ecc05a 55%, #c99a37); color: #1d1410; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+
+.footer { background: radial-gradient(60% 55% at 50% 0%, rgba(227, 36, 27, 0.16), transparent 70%), radial-gradient(40% 60% at 100% 100%, rgba(28, 154, 74, 0.1), transparent 70%), #060504; }
+.footer__cols a:hover { color: var(--bulb-hot); }
+.leader { background: radial-gradient(50% 50% at 50% 45%, rgba(227, 36, 27, 0.12), transparent 70%), #050404; }
+.toast--success { border-left-color: var(--green); }

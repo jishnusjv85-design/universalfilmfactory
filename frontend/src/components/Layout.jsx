@@ -58,7 +58,7 @@ function Leader() {
               <circle cx="50" cy="50" r="36" fill="none" stroke="rgba(255,241,220,.18)" strokeWidth="1" />
               <motion.circle
                 key={n}
-                cx="50" cy="50" r="40" fill="none" stroke="#FFB547" strokeWidth="8"
+                cx="50" cy="50" r="40" fill="none" stroke="#ECC05A" strokeWidth="8"
                 initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, ease: 'linear' }}
                 style={{ rotate: -90, transformOrigin: '50% 50%' }}
               />

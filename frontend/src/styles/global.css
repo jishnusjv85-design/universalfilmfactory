@@ -178,15 +178,9 @@ p { margin: 0 0 1em; max-width: 62ch; }
 .hero { position: relative; height: 175vh; }
 .hero__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--black); }
 .hero__screen { position: absolute; inset: 0; will-change: transform; }
-<<<<<<< HEAD
-.hero__screen video, .hero__screen .hero__fallback { width: 100%; height: 100%; object-fit: cover; }
+.hero__screen video, .hero__screen .hero__fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero__fallback { background: radial-gradient(ellipse at 72% 28%, #c2264f 0, transparent 50%), radial-gradient(ellipse at 30% 85%, #f2902f 0, transparent 45%), radial-gradient(ellipse at 15% 20%, #5a0d2a 0, transparent 55%), #1a0410; filter: saturate(1.1); }
 .hero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(36, 6, 15, 0.1) 0%, rgba(36, 6, 15, 0.05) 40%, rgba(36, 6, 15, 0.95) 100%), linear-gradient(90deg, rgba(22, 3, 9, 0.75) 0%, transparent 60%), radial-gradient(70% 60% at 80% 20%, rgba(255, 79, 123, 0.18), transparent 70%); mix-blend-mode: normal; }
-=======
-.hero__screen video, .hero__screen .hero__fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero__fallback { background: radial-gradient(ellipse at 70% 30%, #8a2a1a 0, transparent 55%), radial-gradient(ellipse at 20% 80%, #3b111c 0, transparent 60%), #160408; }
-.hero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(42, 10, 18, 0.15) 0%, rgba(42, 10, 18, 0.1) 40%, rgba(28, 6, 12, 0.92) 100%), linear-gradient(90deg, rgba(28, 6, 12, 0.7) 0%, transparent 60%); }
->>>>>>> main
 .hero__bar { position: absolute; left: 0; right: 0; background: var(--black); z-index: 2; }
 .hero__bar--top { top: 0; }
 .hero__bar--bottom { bottom: 0; }
@@ -546,7 +540,8 @@ tr:last-child td { border-bottom: 0; }
 .footer__brand { display: grid; gap: 1rem; justify-items: start; margin-bottom: 3rem; }
 .footer__logo { width: min(70vw, 300px); height: auto; }
 
-/* ===================================================================   Brand palette overrides (from the logo): red letters, gold trim, emerald ring
+/* ==========================================================================
+   Brand palette overrides (from the logo): red letters, gold trim, emerald ring
    ========================================================================== */
 .btn--bulb {
   background: linear-gradient(180deg, #f2412f 0%, #d11c16 55%, #a81110 100%);
@@ -620,7 +615,6 @@ tr:last-child td { border-bottom: 0; }
 .footer__cols a:hover { color: var(--bulb-hot); }
 .leader { background: radial-gradient(50% 50% at 50% 45%, rgba(227, 36, 27, 0.12), transparent 70%), #050404; }
 .toast--success { border-left-color: var(--green); }
-=======
 /* ---------- UCF Play: WhatsApp unlock ---------- */
 .unlock {
   position: relative; width: min(460px, 100%); max-height: calc(100vh - 2rem); overflow-y: auto;

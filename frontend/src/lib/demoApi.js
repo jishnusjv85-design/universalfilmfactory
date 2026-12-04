@@ -6,7 +6,12 @@
 import seed from './seed-data.json';
 
 const KEY = 'ucf-demo-db-v1';
-const PRICING = { reservation: 100, balance: 900, ticketsPerBooking: 12, content: { short: 10, film: 20, series: 50 } };
+const PRICING = {
+  reservation: 100, balance: 900, ticketsPerBooking: 12,
+  content: { short: 10, film: 20, series: 50 },
+  whatsapp: (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/\D/g, ''),
+};
+const TIER_NAME = { short: 'short film', film: 'feature film', series: 'web series' };
 const id = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 const code = () => {
@@ -23,12 +28,15 @@ function fresh() {
     bookings: [],
     purchases: [],
     payments: [],
+    codes: [],
   };
 }
 
 const load = () => {
   try {
-    return JSON.parse(localStorage.getItem(KEY)) || fresh();
+    const db = JSON.parse(localStorage.getItem(KEY)) || fresh();
+    db.codes = db.codes || [];
+    return db;
   } catch {
     return fresh();
   }
@@ -95,13 +103,36 @@ export const demoApi = {
     const u = currentUser(db);
     return { ...strip(c), price: PRICING.content[c.type], owned: !!u && db.purchases.some((p) => p.user === u.id && p.content === c.id) };
   },
-  async stream(slug) {
+  async stream(slug, watchCode) {
     const db = load();
-    const u = needUser(db);
     const c = db.content.find((x) => x.slug === slug) || fail(404, 'Title not found.');
-    if (u.role !== 'admin' && !db.purchases.some((p) => p.user === u.id && p.content === c.id))
-      fail(402, `Unlock this ${c.type} for ₹${PRICING.content[c.type]} to watch.`);
-    return { type: c.type, videoUrl: c.videoUrl, episodes: c.episodes || [] };
+    const media = { type: c.type, videoUrl: c.videoUrl, episodes: c.episodes || [] };
+    if (watchCode && db.codes.some((k) => k.code === watchCode && k.status === 'used' && k.content === c.id)) return media;
+    const u = currentUser(db);
+    if (!u || (u.role !== 'admin' && !db.purchases.some((p) => p.user === u.id && p.content === c.id)))
+      fail(402, `Unlock this ${TIER_NAME[c.type]} for ₹${PRICING.content[c.type]} to watch.`);
+    return media;
+  },
+  async redeem(slug, raw) {
+    await wait(350);
+    const db = load();
+    const code = String(raw || '').replace(/\D/g, '');
+    if (code.length !== 6) fail(400, 'Enter the 6-digit code we sent you on WhatsApp.');
+    const c = db.content.find((x) => x.slug === slug) || fail(404, 'Title not found.');
+    const k = db.codes.find((x) => x.code === code) || fail(400, 'That code is not valid. Check the 6 digits and try again.');
+    if (k.tier !== c.type) fail(400, `This code is for a ₹${PRICING.content[k.tier]} ${TIER_NAME[k.tier]}. Use it on any ${TIER_NAME[k.tier]}.`);
+    if (k.status === 'used' && k.content !== c.id) {
+      const t = db.content.find((x) => x.id === k.content);
+      fail(409, `This code has already been used for "${t?.title || 'another title'}".`);
+    }
+    if (k.status === 'unused') {
+      const u = currentUser(db);
+      Object.assign(k, { status: 'used', content: c.id, usedAt: new Date().toISOString(), user: u?.id });
+      if (u && !db.purchases.some((p) => p.user === u.id && p.content === c.id))
+        db.purchases.push({ id: id(), user: u.id, content: c.id, amount: PRICING.content[c.type], createdAt: new Date().toISOString() });
+      save(db);
+    }
+    return { ok: true, type: c.type, videoUrl: c.videoUrl, episodes: c.episodes || [] };
   },
   async gallery() { return load().gallery.sort((a, b) => b.year - a.year); },
 
@@ -220,6 +251,8 @@ export const demoApi = {
         confirmed: db.bookings.filter((b) => b.status === 'confirmed').length,
         purchases: db.purchases.length,
         revenue: Object.values(by),
+        codesUsed: db.codes.filter((k) => k.status === 'used').length,
+        codesUnused: db.codes.filter((k) => k.status === 'unused').length,
       };
     },
     async list(entity) { const db = load(); needAdmin(db); return db[entity]; },
@@ -252,6 +285,37 @@ export const demoApi = {
         const u = db.users.find((x) => x.id === b.user);
         return { ...populateBooking(db, b), user: u && pub(u) };
       });
+    },
+    async codes(status) {
+      const db = load(); needAdmin(db);
+      return db.codes
+        .filter((k) => !status || k.status === status)
+        .slice().reverse()
+        .map((k) => ({ ...k, content: k.content && (({ id: cid, title, slug }) => ({ id: cid, title, slug }))(db.content.find((c) => c.id === k.content) || {}) }));
+    },
+    async createCodes({ tier, count = 1, customer, note }) {
+      await wait(200);
+      const db = load(); needAdmin(db);
+      if (!PRICING.content[tier]) fail(400, 'Choose short, film or series.');
+      const n = Math.min(Math.max(Number(count) || 1, 1), 50);
+      const made = [];
+      while (made.length < n) {
+        const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+        if (db.codes.some((k) => k.code === code)) continue;
+        const k = { id: id(), code, tier, status: 'unused', customer, note, createdAt: new Date().toISOString() };
+        db.codes.push(k);
+        made.push(k);
+      }
+      save(db);
+      return made;
+    },
+    async removeCode(codeId) {
+      const db = load(); needAdmin(db);
+      const k = db.codes.find((x) => x.id === codeId) || fail(404, 'Code not found.');
+      if (k.status === 'used') fail(400, 'Used codes are kept as a record and cannot be deleted.');
+      db.codes = db.codes.filter((x) => x.id !== codeId);
+      save(db);
+      return { ok: true };
     },
     async redeem(ticketCode, theatre) {
       const db = load(); needAdmin(db);

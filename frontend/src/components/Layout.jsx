@@ -65,10 +65,7 @@ function Leader() {
             </svg>
             <span className="leader__num">{n}</span>
           </div>
-          <div className="leader__name">
-            <Logo className="leader__logo" size="lg" />
-            <span>presents</span>
-          </div>
+          <p className="leader__name">Universal Cinema Factory presents</p>
         </motion.div>
       )}
     </AnimatePresence>
@@ -152,7 +149,7 @@ function Footer() {
         </div>
         <div className="footer__legal">
           <span>© {new Date().getFullYear()} Universal Cinema Factory. All rights reserved.</span>
-          <span>Payments secured by Razorpay</span>
+          <span>Pay by UPI on WhatsApp or Razorpay</span>
         </div>
       </div>
     </footer>

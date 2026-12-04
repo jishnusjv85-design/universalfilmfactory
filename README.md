@@ -22,7 +22,8 @@ The two are deployed separately. The frontend only needs one variable, `VITE_API
 | Step 2: pay ₹900 → booking is `confirmed` and **12 unique ticket codes** (with QR) are issued. | `services/payments.js` → `markPaid` |
 | After the release date is set, new visitors can also pay **₹1,000 in one go**. | `bookings.js` (`payFull`) |
 | Theatre staff admit a ticket by code (Studio admin → *Admit tickets*). Each code works once. A `theatre` role can do this without full admin access. | `routes/admin.js` → `tickets/redeem` |
-| UCF Play: short ₹10, film ₹20, series ₹50 (all episodes). The video URL is **never sent** to the browser until the user has paid. | `routes/catalog.js` → `/content/:slug/stream` |
+| UCF Play: short ₹10, film ₹20, series ₹50 (all episodes). The video URL is **never sent** to the browser until the title is unlocked. | `routes/catalog.js` → `/content/:slug/stream` |
+| UCF Play is paid **on WhatsApp**: the viewer taps *Pay on WhatsApp* (opens a chat with `WHATSAPP_NUMBER`, message pre-filled), pays by UPI, and the studio sends a **6-digit watch code** created in Studio admin → *Watch codes*. The code works on any one title at its price, keeps working on that title on that device, and can't be reused on another. No account needed. Code attempts are limited to 10 per 15 minutes per IP. | `routes/catalog.js` → `/content/:slug/redeem`, `routes/admin.js` → `/admin/codes` |
 | Every price is set in env vars on the server; the UI reads them from `/api/pricing`. | `backend/.env` |
 
 Payments are idempotent: the effect (reserve / issue tickets / unlock) is applied once, whether it arrives from the checkout callback or the Razorpay webhook.
@@ -48,6 +49,8 @@ npm run dev                   # http://localhost:5173
 ```
 
 Create your admin: register on the site, then `npm run make-admin -- you@example.com` in `backend/`.
+
+**WhatsApp number:** set `WHATSAPP_NUMBER=91XXXXXXXXXX` (digits, with country code) in `backend/.env`. In demo mode use `VITE_WHATSAPP_NUMBER` on Vercel instead.
 
 **Demo mode:** if `VITE_API_URL` is empty, the frontend runs with no backend at all. Data lives in the browser, payments open a simulated pay sheet, and a small "Demo mode" badge is shown. Demo admin login: `admin@ucf.demo` / `admin123`. Use this to show the client the full flow on Vercel today.
 

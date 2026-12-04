@@ -43,10 +43,15 @@ const load = () => {
     db.codes = db.codes || [];
     // Fields added to the seed after a browser cached its demo copy
     let changed = false;
+    const renamed = db.films.find((f) => f.slug === 'the-last-ferry-to-beypore');
+    if (renamed) {
+      Object.assign(renamed, { slug: 'coming-soon', title: 'Coming Soon' });
+      changed = true;
+    }
     for (const sf of seed.films) {
       const f = db.films.find((x) => x.slug === sf.slug);
       if (!f) continue;
-      for (const k of ['poster', 'backdrop', 'statusLine']) {
+      for (const k of ['poster', 'backdrop', 'statusLine', 'comingSoon']) {
         if (sf[k] !== undefined && f[k] === undefined) { f[k] = sf[k]; changed = true; }
       }
     }

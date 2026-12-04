@@ -6,6 +6,7 @@ import { STAGES, STATUS, canPrebook, inr, longDate } from '../lib/format.js';
 import { FilmCard, Loading, Poster, ScreenButton, StatusChip, VideoModal } from '../components/ui.jsx';
 import { TicketExplainer } from '../components/sections.jsx';
 import PrebookPay from '../components/PrebookPay.jsx';
+import ComingSoonPage from '../components/ComingSoonPage.jsx';
 import { useR2Promos } from '../lib/r2Media.js';
 import R2VideoSection from '../components/R2VideoSection.jsx';
 
@@ -59,7 +60,7 @@ export function BookCard({ film }) {
   const dated = film.status === 'release_confirmed';
   return (
     <aside className="book-card" aria-label="Pre-book this film">
-      <h3>Pre-book {film.title}</h3>
+      <h3>Pre-book {film.comingSoon ? 'our next film' : film.title}</h3>
       <div className="book-card__row"><span>Reserve now</span><b>{inr(pricing.reservation)}</b></div>
       <div className="book-card__row"><span>{dated ? `Balance, before ${longDate(film.releaseDate)}` : 'Balance, when the date is set'}</span><b>{inr(pricing.balance)}</b></div>
       <hr />
@@ -87,6 +88,7 @@ export function FilmPage() {
   useEffect(() => { api.film(slug).then(setFilm).catch((e) => setError(e.message)); }, [slug]);
   if (error) return <div className="page-top section wrap"><h1 className="page-title">Not found</h1><p>{error}</p><Link className="btn" to="/films">See all films</Link></div>;
   if (!film) return <div className="page-top wrap"><Loading /></div>;
+  if (film.comingSoon) return <ComingSoonPage film={film} />;
   const stageIndex = STAGES.indexOf(film.status);
 
   return (

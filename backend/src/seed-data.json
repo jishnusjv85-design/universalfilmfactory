@@ -1,8 +1,8 @@
 {
   "films": [
     {
-      "slug": "the-last-ferry-to-beypore",
-      "title": "The Last Ferry to Beypore",
+      "slug": "coming-soon",
+      "title": "Coming Soon",
       "tagline": "One crossing. Forty years of silence.",
       "synopsis": "An old ferryman on the Chaliyar river agrees to make one final night crossing for a stranger who knows the secret he buried the year the uru shipyard burned.",
       "genre": ["Drama", "Mystery"],
@@ -12,6 +12,7 @@
       "status": "release_confirmed",
       "releaseDate": "2027-04-14T00:00:00.000Z",
       "statusLine": "Launching tomorrow",
+      "comingSoon": true,
       "poster": "/brand/coming-soon-poster.webp",
       "backdrop": "/brand/coming-soon-backdrop.webp",
       "prebookOpen": true,

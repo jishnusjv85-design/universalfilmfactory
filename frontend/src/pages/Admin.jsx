@@ -12,6 +12,7 @@ const FILM_FIELDS = [
   ['title', 'Title'], ['tagline', 'Tagline'], ['synopsis', 'Synopsis', 'textarea'],
   ['director', 'Director'], ['cast', 'Cast (comma separated)', 'list'], ['genre', 'Genre (comma separated)', 'list'],
   ['language', 'Language'], ['status', 'Stage', 'select', Object.keys(STATUS)], ['releaseDate', 'Release date', 'date'], ['statusLine', 'Status line (optional, replaces "In theatres <date>"), e.g. Launching tomorrow'],
+  ['comingSoon', 'Show a full-screen Coming Soon page instead of the film page', 'check'], ['launchAt', 'Launch date and time (optional, shows a countdown)', 'datetime'],
   ['prebookOpen', 'Pre-booking open', 'check'], ['prebookLimit', 'Booking limit (0 = no limit)', 'number'],
   ['featured', 'Show in the home page hero', 'check'], ['order', 'Sort order', 'number'],
   ['palette', 'Poster colours', 'colors'], ['poster', 'Poster image URL'], ['backdrop', 'Backdrop image URL'],
@@ -37,6 +38,7 @@ const toForm = (doc, fields) => {
     if (type === 'list') f[k] = (v || []).join(', ');
     else if (type === 'lines') f[k] = (v || []).map((r) => extra.map((x) => r[x] ?? '').join(' | ')).join('\n');
     else if (type === 'date') f[k] = v ? String(v).slice(0, 10) : '';
+    else if (type === 'datetime') f[k] = v ? new Date(new Date(v).getTime() - new Date(v).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
     else if (type === 'check') f[k] = v ?? (k === 'published' || k === 'prebookOpen');
     else if (type === 'colors') f[k] = v?.length === 2 ? v : ['#3A0D1C', '#F2C14E'];
     else f[k] = v ?? '';
@@ -57,7 +59,7 @@ const fromForm = (form, fields) => {
       });
       if (k === 'episodes') out.episodeCount = out[k].length;
     } else if (type === 'number') out[k] = Number(v) || 0;
-    else if (type === 'date') out[k] = v ? new Date(v).toISOString() : null;
+    else if (type === 'date' || type === 'datetime') out[k] = v ? new Date(v).toISOString() : null;
     else out[k] = v;
   }
   return out;
@@ -101,7 +103,7 @@ function Editor({ fields, doc, onSave, onCancel, title }) {
                       ))}
                     </div>
                   ) : (
-                    <input id={id} type={type === 'number' ? 'number' : type === 'date' ? 'date' : 'text'} value={form[k]} onChange={(e) => set(k, e.target.value)} required={k === 'title'} />
+                    <input id={id} type={type === 'number' ? 'number' : type === 'date' ? 'date' : type === 'datetime' ? 'datetime-local' : 'text'} value={form[k]} onChange={(e) => set(k, e.target.value)} required={k === 'title'} />
                   )}
                 </>
               )}

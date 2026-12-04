@@ -651,3 +651,31 @@ tr:last-child td { border-bottom: 0; }
 .legacy-room-quote p { max-width: 15ch; font-family: var(--display); font-size: clamp(3rem, 7vw, 7rem); font-weight: 800; line-height: .85; text-transform: uppercase; }
 .legacy-room-quote span { font-size: .85rem; font-weight: 600; }
 @media (min-width: 850px) { .legacy-room-hero__layout { grid-template-columns: 1.2fr .8fr; } .legacy-room__stage { grid-template-columns: 18rem 1fr; align-items: start; } .legacy-room__chapters { display: grid; overflow: visible; padding: 0; } .chapter-button { width: 100%; } .legacy-room__detail { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Coming Soon teaser page ---------- */
+.soon { position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; overflow: hidden; isolation: isolate; text-align: center; padding: 7rem var(--gutter) 4rem; background: #120307; }
+.soon__curtain { position: absolute; inset: 0; z-index: -2; }
+.soon__curtain img { width: 100%; height: 100%; object-fit: cover; animation: soon-breathe 14s ease-in-out infinite alternate; }
+.soon__curtain::after { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 45%, transparent 0%, rgba(18, 3, 7, 0.55) 70%, #120307 100%); }
+.soon__beam { position: absolute; z-index: -1; left: 50%; top: -20%; width: 120vmax; height: 120vmax; transform: translateX(-50%); background: conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(255, 181, 71, 0.16) 175deg, rgba(255, 210, 127, 0.26) 180deg, rgba(255, 181, 71, 0.16) 185deg, transparent 200deg); filter: blur(6px); animation: soon-sweep 9s ease-in-out infinite alternate; transform-origin: 50% 0%; }
+@keyframes soon-breathe { to { transform: scale(1.06); } }
+@keyframes soon-sweep { from { transform: translateX(-50%) rotate(-7deg); } to { transform: translateX(-50%) rotate(7deg); } }
+.soon__inner { display: grid; justify-items: center; gap: 1.25rem; max-width: 980px; }
+.soon__presents { margin: 0; font-size: var(--t-sm); letter-spacing: 0.32em; text-transform: uppercase; color: var(--bulb); font-weight: 600; }
+.soon__title { margin: 0; font-size: clamp(5rem, 19vw, 15rem); font-weight: 900; line-height: 0.82; text-transform: uppercase; }
+.soon__line { display: block; overflow: hidden; padding: 0 0.04em 0.06em; }
+.soon__line--amber { color: var(--bulb); text-shadow: 0 0 60px rgba(255, 181, 71, 0.45); }
+.soon__meta { display: grid; justify-items: center; gap: 1.25rem; }
+.soon__when { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1.2rem; border-radius: 999px; border: 1px solid rgba(255, 181, 71, 0.5); background: rgba(18, 3, 7, 0.6); backdrop-filter: blur(8px); font-family: var(--display); font-weight: 800; font-size: clamp(1.3rem, 3vw, 1.9rem); letter-spacing: 0.04em; color: var(--bulb-hot); }
+.soon__when i { width: 10px; height: 10px; border-radius: 50%; background: #ff5a4f; box-shadow: 0 0 12px #ff5a4f; animation: rec 1.4s infinite; }
+.soon__tag { margin: 0; font-size: var(--t-md); color: var(--light-dim); }
+.soon__count { display: flex; gap: clamp(0.5rem, 2vw, 1.25rem); }
+.soon__count div { min-width: clamp(4.2rem, 14vw, 6.5rem); padding: 0.8rem 0.5rem; border-radius: 10px; background: rgba(18, 3, 7, 0.7); border: 1px solid var(--light-faint); display: grid; gap: 0.3rem; }
+.soon__count b { font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1; color: var(--light); }
+.soon__count span { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--light-dim); }
+.soon__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+.soon__actions .btn { background: rgba(18, 3, 7, 0.55); backdrop-filter: blur(6px); }
+.soon__actions .btn--bulb { background: var(--bulb); }
+.soon__prebook { border: 0; background: none; color: var(--light-dim); font-size: var(--t-sm); text-decoration: underline; text-underline-offset: 4px; padding: 0.4rem; }
+.soon__prebook:hover { color: var(--bulb-hot); }
+@media (prefers-reduced-motion: reduce) { .soon__curtain img, .soon__beam { animation: none; } }

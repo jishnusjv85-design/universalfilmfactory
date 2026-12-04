@@ -49,6 +49,7 @@ const liveApi = {
 
   createBooking: (filmId, payFull = false) => http('POST', '/bookings', { filmId, payFull }),
   payBalance: (bookingId) => http('POST', `/bookings/${bookingId}/balance`),
+  redeemBookingCode: (filmId, code) => http('POST', '/bookings/redeem', { filmId, code }),
   myBookings: () => http('GET', '/me/bookings'),
   purchase: (slug) => http('POST', `/content/${slug}/purchase`),
   myLibrary: () => http('GET', '/me/library'),

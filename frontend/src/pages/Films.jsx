@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
-import { useApp } from '../lib/store.jsx';
 import { usePricing } from '../lib/usePricing.js';
 import { STAGES, STATUS, canPrebook, inr, longDate } from '../lib/format.js';
 import { FilmCard, Loading, Poster, ScreenButton, StatusChip, VideoModal } from '../components/ui.jsx';
 import { TicketExplainer } from '../components/sections.jsx';
+import PrebookPay from '../components/PrebookPay.jsx';
 
 export function FilmsPage() {
   const [films, setFilms] = useState(null);
@@ -27,15 +27,13 @@ export function FilmsPage() {
 
 /** The booking panel shown beside a film. Handles every stage of the film's life. */
 export function BookCard({ film }) {
-  const { prebook } = useApp();
   const pricing = usePricing();
-  const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+  const [mode, setMode] = useState(null); // reservation | full | code
   const total = pricing.reservation + pricing.balance;
-  const go = async (full) => {
-    setBusy(true);
-    await prebook(film, full);
-    setBusy(false);
-  };
+  const pay = (
+    <PrebookPay film={film} mode={mode} open={!!mode} onClose={() => setMode(null)} onDone={() => navigate('/account')} />
+  );
 
   if (film.status === 'announced' || !film.prebookOpen) {
     return (
@@ -63,15 +61,17 @@ export function BookCard({ film }) {
       <div className="book-card__row"><span>{dated ? `Balance, before ${longDate(film.releaseDate)}` : 'Balance, when the date is set'}</span><b>{inr(pricing.balance)}</b></div>
       <hr />
       <div className="book-card__row"><span>You get</span><b>{pricing.ticketsPerBooking} tickets</b></div>
-      <button className="btn btn--light btn--block" disabled={busy} onClick={() => go(false)}>
+      <button className="btn btn--light btn--block" onClick={() => setMode('reservation')}>
         Reserve for {inr(pricing.reservation)}
       </button>
       {dated && (
-        <button className="btn btn--bulb btn--block" disabled={busy} onClick={() => go(true)}>
+        <button className="btn btn--bulb btn--block" onClick={() => setMode('full')}>
           Pay {inr(total)} now and get {pricing.ticketsPerBooking} tickets
         </button>
       )}
-      <small>{film.bookingsCount ? `${film.bookingsCount.toLocaleString('en-IN')} people have pre-booked. ` : ''}Tickets work at any partner theatre near you.</small>
+      <button className="btn btn--ghost btn--block" onClick={() => setMode('code')}>I have a booking code</button>
+      <small>Pay on WhatsApp by UPI. {film.bookingsCount ? `${film.bookingsCount.toLocaleString('en-IN')} people have pre-booked. ` : ''}Tickets work at any partner theatre near you.</small>
+      {pay}
     </aside>
   );
 }

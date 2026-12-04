@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { config, bookingTotal } from '../config.js';
-import { Booking, Content, Film, Purchase } from '../models/index.js';
+import rateLimit from 'express-rate-limit';
+import { Booking, Content, Film, Payment, Purchase, WatchCode } from '../models/index.js';
 import { ah, requireAuth } from '../middleware/auth.js';
-import { bookingRef, createOrder } from '../services/payments.js';
+import { bookingRef, createOrder, ticketCode } from '../services/payments.js';
 
 const r = Router();
 r.use(requireAuth);
@@ -46,6 +47,78 @@ r.post('/bookings', ah(async (req, res) => {
       : `${film.title} — reservation`,
   });
   res.status(201).json({ booking, order });
+}));
+
+/*
+ * Redeem a pre-booking code bought on WhatsApp.
+ * body: { filmId, code } — the code's purpose decides the step:
+ *   reservation (₹100) -> booking reserved; balance (₹900) -> confirmed + tickets; full (₹1000) -> confirmed + tickets
+ */
+const redeemLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: { error: 'Too many code attempts. Wait 15 minutes and try again.' },
+});
+const PURPOSE_LABEL = { reservation: '₹100 reservation', balance: '₹900 balance', full: '₹1,000 full pre-booking' };
+
+r.post('/bookings/redeem', redeemLimit, ah(async (req, res) => {
+  const code = String(req.body?.code || '').replace(/\D/g, '');
+  if (code.length !== 6) return res.status(400).json({ error: 'Enter the 6-digit code we sent you on WhatsApp.' });
+  const film = await Film.findById(req.body?.filmId);
+  if (!film) return res.status(404).json({ error: 'Film not found.' });
+
+  const wc = await WatchCode.findOne({ code }).populate('film', 'title');
+  if (!wc) return res.status(400).json({ error: 'That code is not valid. Check the 6 digits and try again.' });
+  if (wc.purpose === 'play') return res.status(400).json({ error: 'This is a UCF Play code. Enter it on the title you want to watch.' });
+  if (String(wc.film?._id) !== film.id) return res.status(400).json({ error: `This code is for "${wc.film?.title || 'another film'}". Enter it on that film's page.` });
+  if (wc.status === 'used') return res.status(409).json({ error: 'This code has already been used. Message us on WhatsApp if you need help.' });
+
+  const total = bookingTotal();
+  let booking;
+  if (wc.purpose === 'reservation') {
+    if (!film.prebookOpen || !PREBOOK_STATUSES.includes(film.status)) return res.status(400).json({ error: 'Pre-booking is closed for this film.' });
+    if (film.prebookLimit > 0) {
+      const n = await Booking.countDocuments({ film: film.id, status: { $in: ['reserved', 'confirmed'] } });
+      if (n >= film.prebookLimit) return res.status(400).json({ error: 'All pre-bookings for this film are taken.' });
+    }
+    booking = (await Booking.findOne({ user: req.user.id, film: film.id, status: 'pending' }))
+      || new Booking({ user: req.user.id, film: film.id, reference: bookingRef() });
+  } else if (wc.purpose === 'balance') {
+    if (film.status !== 'release_confirmed') return res.status(400).json({ error: 'The balance opens once the release date is announced.' });
+    booking = await Booking.findOne({ user: req.user.id, film: film.id, status: 'reserved' });
+    if (!booking) return res.status(400).json({ error: 'There is no ₹100 reservation for this film on this account. Sign in with the account you reserved with.' });
+  } else {
+    if (film.status !== 'release_confirmed' || !film.prebookOpen) return res.status(400).json({ error: 'Full pre-booking opens once the release date is announced.' });
+    booking = new Booking({ user: req.user.id, film: film.id, reference: bookingRef() });
+  }
+
+  // Claim the code atomically before changing the booking
+  const claimed = await WatchCode.findOneAndUpdate(
+    { _id: wc.id, status: 'unused' },
+    { $set: { status: 'used', user: req.user.id, usedAt: new Date() } },
+    { new: true }
+  );
+  if (!claimed) return res.status(409).json({ error: 'This code was just used. Message us on WhatsApp if you need help.' });
+
+  const amount = wc.purpose === 'reservation' ? config.pricing.reservation : wc.purpose === 'balance' ? total - booking.amountPaid : total;
+  booking.amountPaid += amount;
+  if (wc.purpose === 'reservation') {
+    booking.status = 'reserved';
+    booking.reservedAt = new Date();
+  } else {
+    booking.status = 'confirmed';
+    booking.reservedAt = booking.reservedAt || new Date();
+    booking.confirmedAt = new Date();
+    if (!booking.tickets.length) booking.tickets = Array.from({ length: config.pricing.ticketsPerBooking }, () => ({ code: ticketCode() }));
+  }
+  await booking.save();
+  claimed.booking = booking.id;
+  await claimed.save();
+  await Payment.create({
+    user: req.user.id, purpose: wc.purpose, refId: booking.id, amount,
+    orderId: `wa_${code}_${Date.now()}`, provider: 'whatsapp', status: 'paid', appliedAt: new Date(),
+  });
+  res.json({ ok: true, purpose: wc.purpose, label: PURPOSE_LABEL[wc.purpose], booking });
 }));
 
 /* Pay the ₹900 balance — only after the release date is confirmed */

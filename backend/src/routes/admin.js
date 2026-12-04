@@ -91,18 +91,28 @@ r.get('/bookings', ah(async (req, res) => {
 /* ---------- Watch codes for UCF Play (sold on WhatsApp) ---------- */
 r.get('/codes', ah(async (req, res) => {
   const filter = req.query.status ? { status: req.query.status } : {};
-  res.json(await WatchCode.find(filter).populate('content', 'title slug').sort({ createdAt: -1 }).limit(500));
+  res.json(
+    await WatchCode.find(filter)
+      .populate('content', 'title slug')
+      .populate('film', 'title slug')
+      .populate('user', 'name email')
+      .sort({ createdAt: -1 })
+      .limit(500)
+  );
 }));
 
 r.post('/codes', ah(async (req, res) => {
-  const { tier, count = 1, customer, note } = req.body || {};
-  if (!['short', 'film', 'series'].includes(tier)) return res.status(400).json({ error: 'Choose short, film or series.' });
+  const { purpose = 'play', tier, film, count = 1, customer, note } = req.body || {};
+  if (!['play', 'reservation', 'balance', 'full'].includes(purpose)) return res.status(400).json({ error: 'Unknown code type.' });
+  if (purpose === 'play' && !['short', 'film', 'series'].includes(tier)) return res.status(400).json({ error: 'Choose short, film or series.' });
+  if (purpose !== 'play' && !(await Film.exists({ _id: film }))) return res.status(400).json({ error: 'Choose the film this pre-booking is for.' });
+  const fields = purpose === 'play' ? { purpose, tier } : { purpose, film };
   const n = Math.min(Math.max(Number(count) || 1, 1), 50);
   const made = [];
   while (made.length < n) {
     const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
     try {
-      made.push(await WatchCode.create({ code, tier, customer, note, createdBy: req.user.id }));
+      made.push(await (await WatchCode.create({ code, ...fields, customer, note, createdBy: req.user.id })).populate('film', 'title slug'));
     } catch (e) {
       if (e.code !== 11000) throw e; // duplicate code: try another
     }

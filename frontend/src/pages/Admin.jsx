@@ -212,7 +212,7 @@ function Overview() {
       <div className="stat"><b>{inr(rev('reservation') + rev('balance') + rev('full'))}</b><span>From pre-bookings</span></div>
       <div className="stat"><b>{inr(rev('content'))}</b><span>From UCF Play ({s.purchases} unlocks)</span></div>
       <div className="stat"><b>{s.users}</b><span>Registered accounts</span></div>
-      <div className="stat"><b>{s.codesUsed ?? 0}</b><span>Watch codes used ({s.codesUnused ?? 0} waiting)</span></div>
+      <div className="stat"><b>{s.codesUsed ?? 0}</b><span>Payment codes used ({s.codesUnused ?? 0} not used yet)</span></div>
     </div>
   );
 }
@@ -278,26 +278,46 @@ function Redeem() {
   );
 }
 
-/* ---------- Watch codes: sold on WhatsApp, entered on the title page ---------- */
-function WatchCodes() {
+/* ---------- Payment codes: sold on WhatsApp, entered on the site ---------- */
+const CODE_TYPES = [
+  ['play:short', 'UCF Play: short film'],
+  ['play:film', 'UCF Play: feature film'],
+  ['play:series', 'UCF Play: web series'],
+  ['reservation', 'Pre-booking: reservation'],
+  ['balance', 'Pre-booking: balance'],
+  ['full', 'Pre-booking: full payment, 12 tickets'],
+];
+
+function PaymentCodes() {
   const { toast } = useApp();
   const pricing = usePricing();
   const [rows, setRows] = useState(null);
+  const [films, setFilms] = useState([]);
   const [status, setStatus] = useState('');
-  const [form, setForm] = useState({ tier: 'short', count: 1, customer: '', note: '' });
+  const [form, setForm] = useState({ type: 'play:short', film: '', count: 1, customer: '', note: '' });
   const [fresh, setFresh] = useState([]);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const load = () => api.admin.codes(status).then(setRows).catch((e) => toast(e.message, 'error'));
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [status]);
+  useEffect(() => { api.films().then((f) => { setFilms(f); setForm((x) => ({ ...x, film: x.film || f.find((y) => y.prebookOpen)?.id || f[0]?.id || '' })); }); }, []);
 
-  const price = (t) => inr(pricing.content[t]);
+  const total = pricing.reservation + pricing.balance;
+  const amountOf = (k) =>
+    k.purpose === 'reservation' ? pricing.reservation : k.purpose === 'balance' ? pricing.balance : k.purpose === 'full' ? total : pricing.content[k.tier];
+  const prebookType = (t) => !t.startsWith('play');
+  const label = (k) =>
+    (k.purpose || 'play') === 'play'
+      ? `${TYPE_LABEL[k.tier]}, ${inr(amountOf(k))}`
+      : `${{ reservation: 'Reservation', balance: 'Balance', full: 'Full pre-booking' }[k.purpose]}, ${inr(amountOf(k))}, ${k.film?.title || 'film'}`;
   const message = (k) =>
-    `Your UCF Play watch code is ${k.code}. Open ${window.location.origin}/play, choose any ${tierName(k.tier)} (${price(k.tier)}), tap "I have a code" and enter it. One code unlocks one title.`;
-  const copy = async (text, what = 'Code') => {
+    (k.purpose || 'play') === 'play'
+      ? `Your UCF Play watch code is ${k.code}. Open ${window.location.origin}/play, choose any ${tierName(k.tier)} (${inr(amountOf(k))}), tap "I have a code" and enter it. One code unlocks one title.`
+      : `Your Universal Cinema Factory booking code is ${k.code} (${label(k)}). Sign in at ${window.location.origin}/films/${k.film?.slug || ''}, tap "I have a booking code" and enter it.${k.purpose === 'reservation' ? ' Your reservation will appear in My tickets.' : ` Your ${pricing.ticketsPerBooking} tickets will appear in My tickets.`}`;
+  const copy = async (text) => {
     try {
       await navigator.clipboard.writeText(text);
-      toast(`${what} copied.`, 'success');
+      toast('Code copied.', 'success');
     } catch {
       toast('Copy is blocked in this browser. Select the code and copy it.', 'error');
     }
@@ -307,7 +327,8 @@ function WatchCodes() {
     e.preventDefault();
     setBusy(true);
     try {
-      const made = await api.admin.createCodes({ ...form, count: Number(form.count) });
+      const [purpose, tier] = form.type.split(':');
+      const made = await api.admin.createCodes({ purpose, tier, film: prebookType(form.type) ? form.film : undefined, count: Number(form.count), customer: form.customer, note: form.note });
       setFresh(made);
       toast(made.length === 1 ? `Code ${made[0].code} created.` : `${made.length} codes created.`, 'success');
       setForm({ ...form, customer: '', note: '', count: 1 });
@@ -328,26 +349,31 @@ function WatchCodes() {
       toast(err.message, 'error');
     }
   };
+  const priceOfType = (t) => {
+    const [p, tier] = t.split(':');
+    return inr(p === 'play' ? pricing.content[tier] : p === 'reservation' ? pricing.reservation : p === 'balance' ? pricing.balance : total);
+  };
 
   return (
     <>
-      {!pricing.whatsapp && (
-        <p className="form-error" style={{ marginBottom: '1.5rem' }}>
-          No WhatsApp number is set, so the "Pay on WhatsApp" button opens WhatsApp without a contact. Set WHATSAPP_NUMBER in the backend .env (or VITE_WHATSAPP_NUMBER in demo mode).
-        </p>
-      )}
       <form className="editor form" onSubmit={generate} style={{ marginTop: 0 }}>
-        <h3>Create a watch code</h3>
-        <p className="muted" style={{ margin: 0 }}>When a customer has paid on WhatsApp, create a code for the price they paid and send it to them.</p>
+        <h3>Create a payment code</h3>
+        <p className="muted" style={{ margin: 0 }}>When a customer has paid on WhatsApp, create a code for what they paid for and send it to them.</p>
         <div className="form-grid">
           <div className="field">
-            <label htmlFor="c-tier">Price</label>
-            <select id="c-tier" value={form.tier} onChange={set('tier')}>
-              <option value="short">Short film, {price('short')}</option>
-              <option value="film">Feature film, {price('film')}</option>
-              <option value="series">Web series, {price('series')}</option>
+            <label htmlFor="c-type">What they paid for</label>
+            <select id="c-type" value={form.type} onChange={set('type')}>
+              {CODE_TYPES.map(([v, l]) => <option key={v} value={v}>{l}, {priceOfType(v)}</option>)}
             </select>
           </div>
+          {prebookType(form.type) && (
+            <div className="field">
+              <label htmlFor="c-film">Film</label>
+              <select id="c-film" value={form.film} onChange={set('film')} required>
+                {films.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
+              </select>
+            </div>
+          )}
           <div className="field"><label htmlFor="c-cust">Customer WhatsApp number</label><input id="c-cust" inputMode="tel" value={form.customer} onChange={set('customer')} placeholder="98765 43210" /></div>
           <div className="field"><label htmlFor="c-note">Note (optional)</label><input id="c-note" value={form.note} onChange={set('note')} placeholder="Paid by UPI, ref 4821" /></div>
           <div className="field"><label htmlFor="c-count">How many codes</label><input id="c-count" type="number" min="1" max="50" value={form.count} onChange={set('count')} /></div>
@@ -361,7 +387,7 @@ function WatchCodes() {
             <div key={k.id} className="code-fresh__item">
               <div>
                 <b>{k.code}</b>
-                <div className="muted" style={{ fontSize: 'var(--t-sm)', marginTop: '0.35rem' }}>Any {tierName(k.tier)}, {price(k.tier)}{k.customer ? `, for ${k.customer}` : ''}</div>
+                <div className="muted" style={{ fontSize: 'var(--t-sm)', marginTop: '0.35rem' }}>{label(k)}{k.customer ? `, for ${k.customer}` : ''}</div>
               </div>
               <div className="row-actions">
                 <button className="btn btn--sm" onClick={() => copy(k.code)}>Copy code</button>
@@ -382,13 +408,20 @@ function WatchCodes() {
       ) : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Code</th><th>Price</th><th>Status</th><th>Customer</th><th>Created</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Code</th><th>For</th><th>Status</th><th>Customer</th><th>Created</th><th>Actions</th></tr></thead>
             <tbody>
               {rows.map((k) => (
                 <tr key={k.id}>
                   <td><span className="code-pill">{k.code}</span></td>
-                  <td>{TYPE_LABEL[k.tier]}, {price(k.tier)}</td>
-                  <td>{k.status === 'used' ? <>Used on <strong>{k.content?.title || 'a title'}</strong><br /><span className="muted">{k.usedAt && new Date(k.usedAt).toLocaleString('en-IN')}</span></> : 'Not used yet'}</td>
+                  <td>{label(k)}</td>
+                  <td>
+                    {k.status !== 'used' ? 'Not used yet' : (
+                      <>
+                        {(k.purpose || 'play') === 'play' ? <>Used on <strong>{k.content?.title || 'a title'}</strong></> : <>Used by <strong>{k.user?.name || 'a customer'}</strong></>}
+                        <br /><span className="muted">{k.usedAt && new Date(k.usedAt).toLocaleString('en-IN')}</span>
+                      </>
+                    )}
+                  </td>
                   <td>{k.customer || <span className="muted">Not recorded</span>}{k.note && <><br /><span className="muted">{k.note}</span></>}</td>
                   <td>{new Date(k.createdAt).toLocaleDateString('en-IN')}</td>
                   <td>
@@ -412,7 +445,7 @@ function WatchCodes() {
   );
 }
 
-const TABS = ['Overview', 'Watch codes', 'Films', 'UCF Play', 'Gallery', 'Bookings', 'Admit tickets'];
+const TABS = ['Overview', 'Payment codes', 'Films', 'UCF Play', 'Gallery', 'Bookings', 'Admit tickets'];
 
 export default function AdminPage() {
   const { user, ready } = useApp();
@@ -442,7 +475,7 @@ export default function AdminPage() {
           <Collection entity="gallery" label="Photo" fields={GALLERY_FIELDS}
             columns={[[(r) => <strong>{r.title}</strong>, 'Title'], [(r) => r.year, 'Year'], [(r) => r.category, 'Category']]} />
         )}
-        {tab === 'Watch codes' && <WatchCodes />}
+        {tab === 'Payment codes' && <PaymentCodes />}
         {tab === 'Bookings' && <Bookings />}
         {tab === 'Admit tickets' && <Redeem />}
       </div>

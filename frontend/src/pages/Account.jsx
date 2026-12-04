@@ -6,6 +6,7 @@ import { useApp } from '../lib/store.jsx';
 import { usePricing } from '../lib/usePricing.js';
 import { inr, longDate } from '../lib/format.js';
 import { Loading, Modal, TitleCard } from '../components/ui.jsx';
+import PrebookPay from '../components/PrebookPay.jsx';
 
 export function AuthPage({ mode }) {
   const { signIn, toast } = useApp();
@@ -63,19 +64,13 @@ export function AuthPage({ mode }) {
 }
 
 function BookingCard({ b, onChanged }) {
-  const { payBalance } = useApp();
   const pricing = usePricing();
   const [qr, setQr] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState(false);
   const total = pricing.reservation + pricing.balance;
   const balanceOpen = b.status === 'reserved' && b.film?.status === 'release_confirmed';
   const used = b.tickets?.filter((t) => t.redeemedAt).length || 0;
 
-  const pay = async () => {
-    setBusy(true);
-    if (await payBalance(b)) onChanged();
-    setBusy(false);
-  };
 
   return (
     <article className="booking">
@@ -93,7 +88,8 @@ function BookingCard({ b, onChanged }) {
       {b.status === 'reserved' && (
         balanceOpen ? (
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-            <button className="btn btn--bulb" disabled={busy} onClick={pay}>Pay {inr(total - b.amountPaid)} and get {pricing.ticketsPerBooking} tickets</button>
+            <button className="btn btn--bulb" onClick={() => setPaying(true)}>Pay {inr(total - b.amountPaid)} on WhatsApp and get {pricing.ticketsPerBooking} tickets</button>
+            <PrebookPay film={b.film} mode="balance" booking={b} open={paying} onClose={() => setPaying(false)} onDone={onChanged} />
             <span className="muted">Releases {longDate(b.film.releaseDate)}</span>
           </div>
         ) : (

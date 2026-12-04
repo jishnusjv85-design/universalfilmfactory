@@ -11,7 +11,8 @@ const LINKS = [
   { to: '/prebook', label: 'Pre-book' },
   { to: '/promos', label: 'Promos' },
   { to: '/play', label: 'UCF Play' },
-  { to: '/gallery', label: 'Legacy' },
+  { to: '/legacy', label: 'Legacy' },
+  { to: '/gallery', label: 'Gallery' },
 ];
 
 function useSmoothScroll() {
@@ -132,7 +133,8 @@ function Footer() {
             <h4>Watch</h4>
             <Link to="/promos">Promos and teasers</Link>
             <Link to="/play">UCF Play</Link>
-            <Link to="/gallery">Our legacy</Link>
+            <Link to="/legacy">Our legacy</Link>
+            <Link to="/gallery">Cinema gallery</Link>
           </div>
           <div>
             <h4>Book</h4>

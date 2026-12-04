@@ -82,7 +82,7 @@ export default function Home() {
               {gallery.slice(0, 5).map((g) => <Still key={g.id} item={g} />)}
             </div>
             <R2VideoSection section="legacy" positions={6} title="Legacy videos" />
-            <Link to="/gallery" className="btn" style={{ marginTop: '1.5rem' }}>Open the gallery</Link>
+            <Link to="/legacy" className="btn" style={{ marginTop: '1.5rem' }}>Explore our legacy</Link>
           </div>
         </div>
       </section>

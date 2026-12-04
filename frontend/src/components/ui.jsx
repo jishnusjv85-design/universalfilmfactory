@@ -150,10 +150,23 @@ export function VideoModal({ video, onClose }) {
   );
 }
 
+/** Tile picture for a video: its thumbnail, else a frame from the video itself (R2 uploads), else generated art */
+export function PreviewImage({ promo }) {
+  const [failed, setFailed] = useState(false);
+  if (!promo.thumbnail && promo.videoUrl && promo.source === 'r2' && !failed) {
+    return (
+      <div className="poster poster--wide poster--frame">
+        <video src={`${promo.videoUrl}#t=1`} muted playsInline preload="metadata" aria-hidden="true" tabIndex={-1} onError={() => setFailed(true)} />
+      </div>
+    );
+  }
+  return <Poster wide title={promo.filmTitle || promo.title} palette={promo.palette} image={promo.thumbnail} />;
+}
+
 export function ScreenButton({ promo, onPlay, large }) {
   return (
     <button className="screen-btn" disabled={!!promo.empty} onClick={() => onPlay(promo)} aria-label={promo.empty ? `${promo.title}, coming soon` : `Play ${promo.title}`}>
-      <Poster wide title={promo.filmTitle || promo.title} palette={promo.palette} image={promo.thumbnail} />
+      <PreviewImage promo={promo} />
       <span className="screen-btn__shade" />
       <span className="screen-btn__label">
         <span>

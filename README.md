@@ -153,6 +153,24 @@ Everything below is placeholder content so the site looks complete in the demo:
 3. UCF Play access: lifetime (current default) or limited, e.g. 30 days? Set with `ACCESS_DAYS`.
 4. List of partner theatres, and whether theatre staff get their own `theatre` logins for scanning tickets.
 
+## Every R2 video in the teaser and trailer section
+
+`frontend/api/r2-videos.js` is a Vercel function that lists the R2 bucket and returns every video
+(`.mp4`, `.m4v`, `.webm`, `.mov`), newest first. The Promos page and the home page's teaser and trailer
+section show all of them, ahead of the film promos, with no fixed file names. New uploads appear within
+about a minute.
+
+Setup, once:
+1. Cloudflare → **R2 → Manage R2 API Tokens → Create API token**, permission **Object Read only**, limited to the bucket.
+2. Vercel → frontend project → **Settings → Environment Variables** (no `VITE_` prefix; these stay on the server):
+   `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` (e.g. `https://media.universalcinemafactory.com`).
+   Optional: `R2_VIDEO_PREFIX` (list one folder only) and `R2_EXCLUDE_PREFIXES` (e.g. `paid/,private/`).
+3. Redeploy. Check `https://<site>/api/r2-videos`: it should list your videos.
+
+Titles come from file names (`kalari-first-look.mp4` → "Kalari first look"; `promo/01/video.mp4` → "Promo 01").
+A picture next to the video with the same name (`kalari-first-look.jpg`), or `thumbnail.webp` in its folder,
+is used as the tile image; otherwise a frame from the video is shown. Playback needs only the public URL, not CORS.
+
 ## R2 public website media
 
 The frontend checks the public R2 bucket via `https://media.universalcinemafactory.com` (override with `VITE_MEDIA_BASE_URL`). Upload `video.mp4` and optionally `thumbnail.webp` in each slot. No redeploy is needed for later uploads once this frontend version is deployed; a new page visit checks the objects. Missing objects keep existing promo media or hide empty sections. Slots are numbered from 01 and gaps do not shift subsequent boxes. The home studio screen uses `home/main-teaser/video.mp4`; launch teasers use `home/01`–`home/04`. Promo page and homepage promo feature use `promo/01`–`promo/06`. Pre-book, UCF, legacy, films, short videos and web series have their own numbered public preview sections. Other video areas use `other/about/video.mp4` and `other/videos/video.mp4`.

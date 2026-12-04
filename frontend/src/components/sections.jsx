@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { FilmCard, Poster, ScreenButton, StatusChip, TitleCard } from './ui.jsx';
+import { FilmCard, Poster, ScreenButton, StatusChip, TitleCard, PreviewImage } from './ui.jsx';
 import { canPrebook, inr, longDate } from '../lib/format.js';
 import { useR2Slots, mergePromoSlots } from '../lib/r2Media.js';
 
@@ -507,7 +507,7 @@ export function PromoFeature({ promos, onPlay }) {
       <div className="promo-list">
         {promos.slice(0, Math.max(6, active + 1)).map((p, i) => (
           <button key={p.id || i} className="promo-row" aria-current={i === active} disabled={!!p.empty} onClick={() => (i === active ? onPlay(p) : setActive(i))}>
-            <span className="thumb"><Poster wide title={p.filmTitle} palette={p.palette} image={p.thumbnail} /></span>
+            <span className="thumb"><PreviewImage promo={p} /></span>
             <span>
               <strong>{p.title}</strong>
               <small>{p.filmTitle}</small>

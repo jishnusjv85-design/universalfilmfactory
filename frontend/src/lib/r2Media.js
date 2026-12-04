@@ -54,7 +54,30 @@ export function mergePromoSlots(existing, slots, label = 'Promo') {
   });
 }
 
+/** Every video in the R2 bucket, listed by the /api/r2-videos function (newest first) */
+let libraryCache = null;
+export function useR2Library() {
+  const [videos, setVideos] = useState(() => libraryCache || []);
+  useEffect(() => {
+    if (libraryCache) return;
+    let live = true;
+    fetch('/api/r2-videos', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : { videos: [] }))
+      .then((d) => { libraryCache = Array.isArray(d.videos) ? d.videos : []; if (live) setVideos(libraryCache); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
+  return videos;
+}
+
+const plain = (u) => String(u || '').split('?')[0];
+
+/** Teasers and trailers: all R2 videos first, then film promos and numbered slots, without duplicates */
 export function useR2Promos(promos = []) {
   const slots = useR2Slots('promo', 6);
-  return mergePromoSlots(promos, slots);
+  const library = useR2Library();
+  const merged = mergePromoSlots(promos, slots);
+  if (!library.length) return merged;
+  const inLibrary = new Set(library.map((v) => plain(v.videoUrl)));
+  return [...library, ...merged.filter((p) => !p.empty && !inLibrary.has(plain(p.videoUrl)))];
 }

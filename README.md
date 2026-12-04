@@ -50,7 +50,7 @@ npm run dev                   # http://localhost:5173
 
 Create your admin: register on the site, then `npm run make-admin -- you@example.com` in `backend/`.
 
-**WhatsApp number:** set `WHATSAPP_NUMBER=91XXXXXXXXXX` (digits, with country code) in `backend/.env`. In demo mode use `VITE_WHATSAPP_NUMBER` on Vercel instead.
+**WhatsApp number:** the studio's number is **+91 80750 05115**, the default everywhere. To change it, set `WHATSAPP_NUMBER` (digits, with country code) in `backend/.env`, or `VITE_WHATSAPP_NUMBER` on Vercel in demo mode.
 
 **Demo mode:** if `VITE_API_URL` is empty, the frontend runs with no backend at all. Data lives in the browser, payments open a simulated pay sheet, and a small "Demo mode" badge is shown. Demo admin login: `admin@ucf.demo` / `admin123`. Use this to show the client the full flow on Vercel today.
 

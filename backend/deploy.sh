@@ -9,13 +9,14 @@
 #   git -C /opt/ucf pull || git clone https://github.com/jishnusjv85-design/universalfilmfactory.git /opt/ucf
 #   bash /opt/ucf/backend/deploy.sh
 #
-# Optional overrides:  API_DOMAIN=... SITE_DOMAIN=... API_PORT=... CERTBOT_EMAIL=you@x.com WHATSAPP_NUMBER=91XXXXXXXXXX bash deploy.sh
+# Optional overrides:  API_DOMAIN=... SITE_DOMAIN=... API_PORT=... CERTBOT_EMAIL=you@x.com WHATSAPP_NUMBER=918075005115 bash deploy.sh
 # =============================================================================
 set -euo pipefail
 
 SITE_DOMAIN="${SITE_DOMAIN:-universalcinemafactory.com}"
 API_DOMAIN="${API_DOMAIN:-api.universalcinemafactory.com}"
 API_PORT="${API_PORT:-4000}"
+WHATSAPP_NUMBER="${WHATSAPP_NUMBER:-918075005115}"
 REPO_URL="https://github.com/jishnusjv85-design/universalfilmfactory.git"
 APP_DIR="/opt/ucf"
 BACKEND="$APP_DIR/backend"
@@ -84,13 +85,10 @@ main() {
     echo "API_PORT=$API_PORT" >> .env
   fi
   sed -i 's|^NODE_ENV=.*|NODE_ENV=production|' .env
-  if ! grep -q '^WHATSAPP_NUMBER=' .env; then
-    echo "WHATSAPP_NUMBER=${WHATSAPP_NUMBER:-}" >> .env
-  elif [ -n "${WHATSAPP_NUMBER:-}" ]; then
-    sed -i "s|^WHATSAPP_NUMBER=.*|WHATSAPP_NUMBER=$WHATSAPP_NUMBER|" .env
-  fi
+  # Studio WhatsApp for UCF Play payments: fill it in if missing or empty, keep any number already set
   if ! grep -Eq '^WHATSAPP_NUMBER=[0-9]{10,15}$' .env || grep -q '^WHATSAPP_NUMBER=919876543210$' .env; then
-    warn "Set the studio's WhatsApp number for UCF Play payments, e.g.:  WHATSAPP_NUMBER=919XXXXXXXXX bash $0"
+    sed -i '/^WHATSAPP_NUMBER=/d' .env
+    echo "WHATSAPP_NUMBER=$WHATSAPP_NUMBER" >> .env
   fi
 
   # --- 5. Build and start -------------------------------------------------------

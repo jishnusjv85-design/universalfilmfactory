@@ -9,7 +9,7 @@ const KEY = 'ucf-demo-db-v1';
 const PRICING = {
   reservation: 100, balance: 900, ticketsPerBooking: 12,
   content: { short: 10, film: 20, series: 50 },
-  whatsapp: (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/\D/g, ''),
+  whatsapp: (import.meta.env.VITE_WHATSAPP_NUMBER || '918075005115').replace(/\D/g, ''),
 };
 const TIER_NAME = { short: 'short film', film: 'feature film', series: 'web series' };
 const id = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);

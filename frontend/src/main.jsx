@@ -6,7 +6,8 @@ import { AppProvider } from './lib/store.jsx';
 import Home from './pages/Home.jsx';
 import { FilmPage, FilmsPage, PrebookPage, PromosPage } from './pages/Films.jsx';
 import { PlayPage, TitlePage } from './pages/Play.jsx';
-import GalleryPage from './pages/Gallery.jsx';
+import LegacyPage from './pages/Gallery.jsx';
+import CinemaGallery from './pages/CinemaGallery.jsx';
 import { AccountPage, AuthPage } from './pages/Account.jsx';
 import AdminPage from './pages/Admin.jsx';
 import '@fontsource/big-shoulders-display/700';
@@ -38,7 +39,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="promos" element={<PromosPage />} />
             <Route path="play" element={<PlayPage />} />
             <Route path="play/:slug" element={<TitlePage />} />
-            <Route path="gallery" element={<GalleryPage />} />
+            <Route path="legacy" element={<LegacyPage />} />
+            <Route path="gallery" element={<CinemaGallery />} />
             <Route path="signin" element={<AuthPage mode="login" />} />
             <Route path="register" element={<AuthPage mode="register" />} />
             <Route path="account" element={<AccountPage />} />

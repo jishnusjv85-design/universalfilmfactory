@@ -1,0 +1,57 @@
+/* Cinema museum — scoped to the new Gallery route. */
+.museum { background: #100d0c; color: var(--light); --museum-gold: #d6b77c; }
+.museum-kicker { color: var(--museum-gold, #d6b77c); font-size: .77rem; text-transform: uppercase; letter-spacing: .15em; font-weight: 600; line-height: 1.5; }
+.museum-hero { position: relative; min-height: clamp(470px, 68vw, 760px); display: grid; align-items: center; overflow: hidden; border-bottom: 1px solid #473a2c; }
+.museum-hero__art { position: absolute; inset: 0; background: radial-gradient(ellipse at 80% 30%, #664425, #110d0c 75%); }
+.museum-hero__art img { width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: .58; }
+.museum-hero__art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#100d0c 3%,#100d0cbb 48%,#100d0c22),linear-gradient(0deg,#100d0c 0%,transparent 38%); }
+.museum-hero__content { position: relative; padding-top: 3rem; padding-bottom: 4rem; }
+.museum-hero h1 { font-family: Georgia,serif; font-weight: 400; font-size: clamp(3.3rem, 9vw, 8rem); line-height: .98; margin: 1.1rem 0 1.5rem; }
+.museum-hero h1 em { color: var(--museum-gold); font-weight: 400; }
+.museum-hero p { font-size: clamp(1.05rem,2vw,1.35rem); max-width: 45ch; }
+.museum-hero__meta { display: block; font-size: .85rem; color: var(--museum-gold); margin-top: 1.4rem; }
+.museum-intro { display: grid; gap: 1.5rem; padding-top: 4.5rem; padding-bottom: 2.5rem; }
+.museum-intro h2,.museum-room h2,.museum-end h2 { margin-top: .65rem; font-family: Georgia,serif; font-weight: 400; line-height: 1.1; font-size: clamp(2rem,4vw,3.4rem); }
+.museum-intro p { align-self: end; margin: 0; }
+.museum-controls { scroll-margin-top: 110px; padding-top: 1rem; padding-bottom: 1rem; }
+.museum-filters { display: flex; gap: .6rem; flex-wrap: wrap; }
+.museum-filters [aria-pressed="true"] { background: var(--museum-gold); color: #16120e; border-color: var(--museum-gold); }
+.museum-search { margin: 1.2rem 0; display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; }
+.museum-search label { display: grid; gap: .4rem; color: var(--light-dim); font-size: .85rem; }
+.museum-search input,.museum-search select { min-width: 0; width: 100%; border: 1px solid #574a3d; border-radius: .4rem; padding: .8rem; background: #1b1714; color: var(--light); font: inherit; color-scheme: dark; }
+.museum-room { padding-top: 3.25rem; padding-bottom: 2.5rem; }
+.museum-room__head { border-top: 1px solid #44382d; padding-top: 1.7rem; margin-bottom: 1.6rem; }
+.museum-room__head p { margin-top: .8rem; }
+.museum-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,255px),1fr)); gap: 1.15rem; }
+.museum-card { background: #191512; border: 1px solid #3e3429; border-radius: .4rem; overflow: hidden; display: flex; flex-direction: column; }
+.museum-card__image { width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.museum-frame { aspect-ratio: 4 / 3; position: relative; overflow: hidden; background: #241c17; isolation: isolate; }
+.museum-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #171310; transition: transform .25s; }
+.museum-frame__fallback { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #d6b77c; background: repeating-linear-gradient(90deg,transparent 0 35px,#d6b77c10 36px 42px,transparent 43px 56px),radial-gradient(ellipse,#4d3625,#1b1510 75%); border-block: 12px solid #100d0c; }
+.museum-frame__fallback span { font-family: Georgia,serif; font-size: clamp(1.8rem,4vw,3rem); }
+.museum-frame__fallback small { font-size: .6rem; letter-spacing: .12em; }
+.museum-frame__tag { position: absolute; top: .7rem; right: .7rem; background: #100d0ce8; padding: .25rem .65rem; border: 1px solid #d6b77c70; border-radius: 3px; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
+.museum-card__body { padding: 1.15rem; display: flex; flex-direction: column; flex: 1; gap: .65rem; }
+.museum-card__body h3 { font-size: 1.65rem; line-height: 1.12; }
+.museum-card__body h3 button { border: 0; padding: 0; background: transparent; text-align: left; font: inherit; color: inherit; }
+.museum-card__body p,.museum-craft p { font-size: .96rem; line-height: 1.55; color: var(--light-dim); margin: 0; }
+.museum-credit { font-size: .72rem; color: var(--light-dim); line-height: 1.45; display: block; }
+.museum-credit a { text-decoration: underline; }
+.museum-source { color: var(--museum-gold,#d6b77c); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; margin-top: auto; align-self: flex-start; padding-top: .4rem; }
+.museum-craft { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)); gap: 1rem; }
+.museum-craft a { padding: 1.5rem; background: #221914; border: 1px solid #574330; display: grid; gap: 1rem; }
+.museum-craft h3 { font-size: 1.75rem; line-height: 1.1; }
+.museum-craft a > span:last-child { color: var(--museum-gold); }
+.museum-end { padding-top: 3rem; padding-bottom: 5rem; border-top: 1px solid #44382d; }
+.museum-end p { margin-top: 1rem; }
+.museum-end .museum-credit { margin-top: 2rem; }
+.museum-modal { position: relative; width: min(92vw,760px); max-height: 88dvh; overflow: auto; background: #191512; border: 1px solid #574330; color: var(--light); border-radius: .6rem; }
+.museum-modal__close { position: absolute; z-index: 2; top: .7rem; left: .7rem; background: #100d0c; }
+.museum-frame--large { aspect-ratio: 16 / 10; max-height: 48dvh; }
+.museum-modal h2 { font-size: 2.3rem; line-height: 1.1; }
+@media(min-width: 650px){.museum-search{grid-template-columns: 1fr 1fr}.museum-intro{grid-template-columns: 1fr 1fr}}
+/* Six nav entries need a little more width; keep mobile navigation usable. */
+@media(min-width:1000px) and (max-width:1199px){.nav__links{display:none}.nav__burger{display:inline-flex}}
+.drawer { overflow-y: auto; justify-content: safe center; }
+@media(max-height:700px){.drawer a{font-size:clamp(1.8rem,8vh,3.2rem)}.drawer__foot{margin-top:1rem}}
+@media(prefers-reduced-motion:reduce){.museum-frame img{transition:none}}

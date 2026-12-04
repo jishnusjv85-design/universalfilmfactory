@@ -66,6 +66,20 @@ if (process.env.ADMIN_EMAIL) {
   let reused = false;
   try { await call('POST', `/content/${shorts[1].slug}/redeem`, { code: wc.code }, ''); } catch { reused = true; }
   ok(reused, 'the code cannot unlock a second short');
+
+  // Pre-booking paid on WhatsApp: ₹100 code, then ₹900 code after the release date
+  const film2 = (await call('GET', '/films')).find((f) => f.status === 'shooting');
+  const [rc] = await call('POST', '/admin/codes', { purpose: 'reservation', film: film2.id }, admin.token);
+  const [bc] = await call('POST', '/admin/codes', { purpose: 'balance', film: film2.id }, admin.token);
+  let early = false;
+  try { await call('POST', '/bookings/redeem', { filmId: film2.id, code: bc.code }); } catch { early = true; }
+  ok(early, 'balance code is refused before the release date');
+  const r1 = await call('POST', '/bookings/redeem', { filmId: film2.id, code: rc.code });
+  ok(r1.booking.status === 'reserved', 'reservation code reserves the film');
+  await call('POST', `/admin/films/${film2.id}/confirm-release`, { releaseDate: '2027-12-25' }, admin.token);
+  const r2 = await call('POST', '/bookings/redeem', { filmId: film2.id, code: bc.code });
+  ok(r2.booking.status === 'confirmed' && r2.booking.tickets.length === 12, 'balance code confirms it with 12 tickets');
+  await call('PUT', `/admin/films/${film2.id}`, { status: 'shooting', releaseDate: null }, admin.token);
 }
 
 const content = await call('GET', '/content');

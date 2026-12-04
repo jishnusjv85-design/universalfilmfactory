@@ -127,12 +127,16 @@ const paymentSchema = new Schema(
   opts
 );
 
-/* ---------- Watch codes (paid on WhatsApp, redeemed on the site) ---------- */
-// One code = one title at the code's price tier. Once used, it keeps working for that title only.
+/* ---------- Payment codes (paid on WhatsApp, redeemed on the site) ---------- */
+// purpose "play": one code = one UCF Play title at the code's price tier; keeps working for that title.
+// purpose "reservation" | "balance" | "full": a pre-booking payment for one film, used once by a signed-in account.
 const watchCodeSchema = new Schema(
   {
     code: { type: String, required: true, unique: true }, // 6 digits
-    tier: { type: String, enum: ['short', 'film', 'series'], required: true },
+    purpose: { type: String, enum: ['play', 'reservation', 'balance', 'full'], default: 'play' },
+    tier: { type: String, enum: ['short', 'film', 'series'] }, // play codes only
+    film: { type: Schema.Types.ObjectId, ref: 'Film' }, // pre-booking codes only
+    booking: { type: Schema.Types.ObjectId, ref: 'Booking' },
     status: { type: String, enum: ['unused', 'used'], default: 'unused', index: true },
     content: { type: Schema.Types.ObjectId, ref: 'Content' },
     user: { type: Schema.Types.ObjectId, ref: 'User' },

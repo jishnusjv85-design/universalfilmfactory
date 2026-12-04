@@ -14,7 +14,7 @@ const PRICING = {
 const TIER_NAME = { short: 'short film', film: 'feature film', series: 'web series' };
 const id = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
-const code = () => {
+const code6 = () => {
   const h = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
   return `UCF-${h.slice(0, 4)}-${h.slice(4)}`;
 };
@@ -34,7 +34,12 @@ function fresh() {
 
 const load = () => {
   try {
-    const db = JSON.parse(localStorage.getItem(KEY)) || fresh();
+    let db = JSON.parse(localStorage.getItem(KEY));
+    if (!db) {
+      // Save straight away so ids stay the same between calls
+      db = fresh();
+      localStorage.setItem(KEY, JSON.stringify(db));
+    }
     db.codes = db.codes || [];
     return db;
   } catch {
@@ -120,6 +125,7 @@ export const demoApi = {
     if (code.length !== 6) fail(400, 'Enter the 6-digit code we sent you on WhatsApp.');
     const c = db.content.find((x) => x.slug === slug) || fail(404, 'Title not found.');
     const k = db.codes.find((x) => x.code === code) || fail(400, 'That code is not valid. Check the 6 digits and try again.');
+    if ((k.purpose || 'play') !== 'play') fail(400, "This is a pre-booking code. Enter it on the film's page under Pre-book.");
     if (k.tier !== c.type) fail(400, `This code is for a ₹${PRICING.content[k.tier]} ${TIER_NAME[k.tier]}. Use it on any ${TIER_NAME[k.tier]}.`);
     if (k.status === 'used' && k.content !== c.id) {
       const t = db.content.find((x) => x.id === k.content);
@@ -130,6 +136,7 @@ export const demoApi = {
       Object.assign(k, { status: 'used', content: c.id, usedAt: new Date().toISOString(), user: u?.id });
       if (u && !db.purchases.some((p) => p.user === u.id && p.content === c.id))
         db.purchases.push({ id: id(), user: u.id, content: c.id, amount: PRICING.content[c.type], createdAt: new Date().toISOString() });
+      if (u) db.payments.push({ id: id(), user: u.id, purpose: 'content', refId: c.id, amount: PRICING.content[c.type], orderId: 'wa_' + code, status: 'paid', provider: 'whatsapp' });
       save(db);
     }
     return { ok: true, type: c.type, videoUrl: c.videoUrl, episodes: c.episodes || [] };
@@ -188,6 +195,50 @@ export const demoApi = {
     save(db);
     return { booking: b, order: o };
   },
+  async redeemBookingCode(filmId, raw) {
+    await wait(350);
+    const db = load();
+    const u = needUser(db);
+    const code = String(raw || '').replace(/\D/g, '');
+    if (code.length !== 6) fail(400, 'Enter the 6-digit code we sent you on WhatsApp.');
+    const f = db.films.find((x) => x.id === filmId) || fail(404, 'Film not found.');
+    const k = db.codes.find((x) => x.code === code) || fail(400, 'That code is not valid. Check the 6 digits and try again.');
+    const purpose = k.purpose || 'play';
+    if (purpose === 'play') fail(400, 'This is a UCF Play code. Enter it on the title you want to watch.');
+    if (k.film !== f.id) fail(400, `This code is for "${db.films.find((x) => x.id === k.film)?.title || 'another film'}". Enter it on that film's page.`);
+    if (k.status === 'used') fail(409, 'This code has already been used. Message us on WhatsApp if you need help.');
+    const total = PRICING.reservation + PRICING.balance;
+    const open = ['shooting', 'post_production', 'release_confirmed'];
+    let b;
+    if (purpose === 'reservation') {
+      if (!f.prebookOpen || !open.includes(f.status)) fail(400, 'Pre-booking is closed for this film.');
+      b = db.bookings.find((x) => x.user === u.id && x.film === f.id && x.status === 'pending');
+    } else if (purpose === 'balance') {
+      if (f.status !== 'release_confirmed') fail(400, 'The balance opens once the release date is announced.');
+      b = db.bookings.find((x) => x.user === u.id && x.film === f.id && x.status === 'reserved')
+        || fail(400, 'There is no ₹100 reservation for this film on this account. Sign in with the account you reserved with.');
+    } else if (f.status !== 'release_confirmed' || !f.prebookOpen) {
+      fail(400, 'Full pre-booking opens once the release date is announced.');
+    }
+    if (!b) {
+      b = { id: id(), user: u.id, film: f.id, status: 'pending', amountPaid: 0, tickets: [], reference: 'UCFB' + id().toUpperCase(), createdAt: new Date().toISOString() };
+      db.bookings.push(b);
+    }
+    const amount = purpose === 'reservation' ? PRICING.reservation : purpose === 'balance' ? total - b.amountPaid : total;
+    b.amountPaid += amount;
+    if (purpose === 'reservation') {
+      b.status = 'reserved';
+      b.reservedAt = new Date().toISOString();
+    } else {
+      b.status = 'confirmed';
+      b.confirmedAt = new Date().toISOString();
+      if (!b.tickets.length) b.tickets = Array.from({ length: PRICING.ticketsPerBooking }, () => ({ code: code6() }));
+    }
+    Object.assign(k, { status: 'used', user: u.id, booking: b.id, usedAt: new Date().toISOString() });
+    db.payments.push({ id: id(), user: u.id, purpose, refId: b.id, amount, orderId: 'wa_' + code, status: 'paid', provider: 'whatsapp' });
+    save(db);
+    return { ok: true, purpose, booking: b };
+  },
   async myBookings() {
     const db = load();
     const u = needUser(db);
@@ -230,7 +281,7 @@ export const demoApi = {
         } else {
           b.status = 'confirmed';
           b.confirmedAt = new Date().toISOString();
-          if (!b.tickets.length) b.tickets = Array.from({ length: PRICING.ticketsPerBooking }, () => ({ code: code() }));
+          if (!b.tickets.length) b.tickets = Array.from({ length: PRICING.ticketsPerBooking }, () => ({ code: code6() }));
         }
       }
       save(db);
@@ -291,20 +342,27 @@ export const demoApi = {
       return db.codes
         .filter((k) => !status || k.status === status)
         .slice().reverse()
-        .map((k) => ({ ...k, content: k.content && (({ id: cid, title, slug }) => ({ id: cid, title, slug }))(db.content.find((c) => c.id === k.content) || {}) }));
+        .map((k) => {
+          const pick = (list, key) => { const x = list.find((y) => y.id === key); return x && { id: x.id, title: x.title, slug: x.slug }; };
+          const u = db.users.find((x) => x.id === k.user);
+          return { ...k, purpose: k.purpose || 'play', content: k.content && pick(db.content, k.content), film: k.film && pick(db.films, k.film), user: u && { name: u.name, email: u.email } };
+        });
     },
-    async createCodes({ tier, count = 1, customer, note }) {
+    async createCodes({ purpose = 'play', tier, film, count = 1, customer, note }) {
       await wait(200);
       const db = load(); needAdmin(db);
-      if (!PRICING.content[tier]) fail(400, 'Choose short, film or series.');
+      if (purpose === 'play' && !PRICING.content[tier]) fail(400, 'Choose short, film or series.');
+      if (purpose !== 'play' && !db.films.some((f) => f.id === film)) fail(400, 'Choose the film this pre-booking is for.');
+      const fields = purpose === 'play' ? { purpose, tier } : { purpose, film };
       const n = Math.min(Math.max(Number(count) || 1, 1), 50);
       const made = [];
       while (made.length < n) {
         const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
         if (db.codes.some((k) => k.code === code)) continue;
-        const k = { id: id(), code, tier, status: 'unused', customer, note, createdAt: new Date().toISOString() };
+        const k = { id: id(), code, ...fields, status: 'unused', customer, note, createdAt: new Date().toISOString() };
         db.codes.push(k);
-        made.push(k);
+        const f = db.films.find((x) => x.id === k.film);
+        made.push({ ...k, film: f && { id: f.id, title: f.title, slug: f.slug } });
       }
       save(db);
       return made;

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { config } from '../config.js';
 import rateLimit from 'express-rate-limit';
-import { Content, Film, GalleryItem, Purchase, Booking, WatchCode } from '../models/index.js';
+import { Content, Film, GalleryItem, Purchase, Booking, WatchCode, Payment } from '../models/index.js';
 import { ah, optionalAuth, requireAuth } from '../middleware/auth.js';
 
 const r = Router();
@@ -97,6 +97,8 @@ r.post('/content/:slug/redeem', redeemLimit, optionalAuth, ah(async (req, res) =
 
   const wc = await WatchCode.findOne({ code }).populate('content', 'title slug');
   if (!wc) return res.status(400).json({ error: 'That code is not valid. Check the 6 digits and try again.' });
+  if (wc.purpose !== 'play')
+    return res.status(400).json({ error: "This is a pre-booking code. Enter it on the film's page under Pre-book." });
   if (wc.tier !== c.type)
     return res.status(400).json({ error: `This code is for a ₹${config.pricing.content[wc.tier]} ${TIER_NAME[wc.tier]}. Use it on any ${TIER_NAME[wc.tier]}.` });
   if (wc.status === 'used' && String(wc.content?._id) !== c.id)
@@ -110,6 +112,12 @@ r.post('/content/:slug/redeem', redeemLimit, optionalAuth, ah(async (req, res) =
       { new: true }
     );
     if (!claimed) return res.status(409).json({ error: 'This code was just used. Ask us for a new one on WhatsApp.' });
+    if (req.user) {
+      await Payment.create({
+        user: req.user.id, purpose: 'content', refId: c.id, amount: config.pricing.content[c.type],
+        orderId: `wa_${code}_${Date.now()}`, provider: 'whatsapp', status: 'paid', appliedAt: new Date(),
+      });
+    }
     if (req.user && !(await activePurchase(req.user.id, c.id))) {
       await Purchase.create({ user: req.user.id, content: c.id, amount: config.pricing.content[c.type] });
     }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { FilmCard, Poster, ScreenButton, StatusChip, TitleCard, PreviewImage } from './ui.jsx';
 import { canPrebook, inr, longDate } from '../lib/format.js';
-import { useR2Slots, mergePromoSlots } from '../lib/r2Media.js';
+import { useR2Slots, mergePromoSlots, uniquePromos } from '../lib/r2Media.js';
 
 const EASE = [0.22, 1, 0.36, 1];
 const HERO_DURATION_MS = 30000;
@@ -64,7 +64,9 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
       .filter((item) => item.videoUrl)
       .map((item) => ({ ...item, film: filmMap[item.filmSlug] }))
       .sort((a, b) => (KIND_PRIORITY[a.kind] ?? 5) - (KIND_PRIORITY[b.kind] ?? 5));
-    return mergePromoSlots(original, homeSlots.slice(1), 'Teaser').filter((item) => item.videoUrl);
+    const uploads = original.filter(item => item.source === 'r2');
+    const catalogue = original.filter(item => item.source !== 'r2');
+    return uniquePromos([...uploads, ...mergePromoSlots(catalogue, homeSlots.slice(1), 'Teaser')]);
   }, [films, promos, homeSlots]);
 
   const safeIndex = launchPromos.length ? teaserIndex % launchPromos.length : 0;
@@ -505,7 +507,7 @@ export function PromoFeature({ promos, onPlay }) {
     <div className="promo-feature">
       <ScreenButton promo={main} onPlay={onPlay} large />
       <div className="promo-list">
-        {promos.slice(0, Math.max(6, active + 1)).map((p, i) => (
+        {promos.map((p, i) => (
           <button key={p.id || i} className="promo-row" aria-current={i === active} disabled={!!p.empty} onClick={() => (i === active ? onPlay(p) : setActive(i))}>
             <span className="thumb"><PreviewImage promo={p} /></span>
             <span>

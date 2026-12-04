@@ -1,4 +1,4 @@
-// Vercel serverless function: lists every public video in the Cloudflare R2 bucket
+// Vercel serverless function: lists videos only within the public promo/ prefix
 // so the teaser and trailer section can show them without fixed file names.
 //
 // Vercel -> frontend project -> Settings -> Environment Variables (server-only, no VITE_ prefix):
@@ -40,6 +40,17 @@ export function titleFor(key) {
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Video';
 }
 
+const promoNames = {
+  "promo/01/video_watermark_removed.mp4": "UCF Promo 01",
+  "promo/02/Universal_Cinema_Factory_promo_s…_364c042b_1080p.mp4": "Universal Cinema Factory Promo",
+  "promo/03/gemini_generated_video_ea5f874b.mp4": "UCF Promo 03",
+  "promo/04/gemini_generated_video_d93ac69f.mp4": "UCF Promo 04",
+  "promo/05/kerala-local-vocal-2027-2028-widescreen (1).webm": "Kerala Local Vocal 2027–2028",
+  "promo/06/my-movie-investor-pitch.webm": "My Movie — Investor Pitch",
+  "promo/06/the-visual-factory-widescreen-new-music.mp4": "The Visual Factory"
+};
+const promoTitle = key => promoNames[key] || titleFor(key);
+
 export function buildVideos(objects, publicBase, { prefix = '', exclude = [] } = {}) {
   const base = publicBase.replace(/\/+$/, '');
   const url = (key) => `${base}/${key.split('/').map(encodeURIComponent).join('/')}`;
@@ -60,7 +71,8 @@ export function buildVideos(objects, publicBase, { prefix = '', exclude = [] } =
     .map((o) => ({
       id: `r2:${o.key}`,
       key: o.key,
-      title: titleFor(o.key),
+      title: promoTitle(o.key),
+      kind: 'teaser',
       filmTitle: 'Universal Cinema Factory',
       videoUrl: url(o.key),
       thumbnail: thumbFor(o.key),
@@ -78,7 +90,9 @@ export default async function handler(req, res) {
     return;
   }
   const client = new AwsClient({ accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY, service: 's3', region: 'auto' });
-  const prefix = process.env.R2_VIDEO_PREFIX || '';
+  // Never include paid or other bucket media in the public teaser feed.
+  const requestedPrefix = process.env.R2_VIDEO_PREFIX || 'promo/';
+  const prefix = requestedPrefix.startsWith('promo/') ? requestedPrefix : 'promo/';
   const exclude = (process.env.R2_EXCLUDE_PREFIXES || '').split(',').map((s) => s.trim()).filter(Boolean);
   try {
     const objects = [];

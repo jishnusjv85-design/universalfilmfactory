@@ -217,7 +217,7 @@ export function PromosPage() {
   const [promos, setPromos] = useState(null);
   const [film, setFilm] = useState('all');
   const [video, setVideo] = useState(null);
-  useEffect(() => { api.promos().then(setPromos); }, []);
+  useEffect(() => { api.promos().then(setPromos).catch(() => setPromos([])); }, []);
   const displayPromos = useR2Promos(promos || []);
   const films = [...new Set(displayPromos.filter((p) => !p.empty).map((p) => p.filmTitle))];
   const shown = displayPromos.filter((p) => film === 'all' || p.filmTitle === film);
@@ -230,7 +230,7 @@ export function PromosPage() {
           <button className="tab" aria-pressed={film === 'all'} onClick={() => setFilm('all')}>All films</button>
           {films.map((f) => <button key={f} className="tab" aria-pressed={film === f} onClick={() => setFilm(f)}>{f}</button>)}
         </div>
-        {!promos ? <Loading /> : (
+        {!promos && !displayPromos.length ? <Loading /> : (
           <div className="promo-grid">
             {shown.map((p, i) => (
               <div key={p.id || i} className="stack" style={{ gap: '0.75rem' }}>

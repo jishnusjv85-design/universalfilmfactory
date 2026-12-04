@@ -54,30 +54,90 @@ export function mergePromoSlots(existing, slots, label = 'Promo') {
   });
 }
 
-/** Every video in the R2 bucket, listed by the /api/r2-videos function (newest first) */
+// Verified current promo objects, used when the dynamic serverless feed is unavailable.
+// Keys are encoded segment by segment, including spaces, Unicode and parentheses.
+const PROMO_SNAPSHOT = [
+  {
+    "key": "promo/01/video_watermark_removed.mp4",
+    "title": "UCF Promo 01",
+    "size": 6520142,
+    "updatedAt": "2026-12-04T15:28:34.448Z"
+  },
+  {
+    "key": "promo/02/Universal_Cinema_Factory_promo_s…_364c042b_1080p.mp4",
+    "title": "Universal Cinema Factory Promo",
+    "size": 17210412,
+    "updatedAt": "2026-12-04T15:29:14.081Z"
+  },
+  {
+    "key": "promo/03/gemini_generated_video_ea5f874b.mp4",
+    "title": "UCF Promo 03",
+    "size": 9817572,
+    "updatedAt": "2026-12-04T15:29:47.875Z"
+  },
+  {
+    "key": "promo/04/gemini_generated_video_d93ac69f.mp4",
+    "title": "UCF Promo 04",
+    "size": 6459227,
+    "updatedAt": "2026-12-04T15:30:11.529Z"
+  },
+  {
+    "key": "promo/05/kerala-local-vocal-2027-2028-widescreen (1).webm",
+    "title": "Kerala Local Vocal 2027–2028",
+    "size": 7325608,
+    "updatedAt": "2026-12-04T15:30:31.457Z"
+  },
+  {
+    "key": "promo/06/my-movie-investor-pitch.webm",
+    "title": "My Movie — Investor Pitch",
+    "size": 11898226,
+    "updatedAt": "2026-12-04T15:30:54.639Z"
+  },
+  {
+    "key": "promo/06/the-visual-factory-widescreen-new-music.mp4",
+    "title": "The Visual Factory",
+    "size": 10178148,
+    "updatedAt": "2026-12-04T15:30:49.473Z"
+  }
+];
+const fromObject = (o) => ({...o,id:'r2:'+o.key,kind:'teaser',filmTitle:'Universal Cinema Factory',videoUrl:MEDIA_BASE+'/'+o.key.split('/').map(encodeURIComponent).join('/'),thumbnail:'',source:'r2'});
+const snapshot = PROMO_SNAPSHOT.map(fromObject);
 let libraryCache = null;
 export function useR2Library() {
-  const [videos, setVideos] = useState(() => libraryCache || []);
+  const [videos, setVideos] = useState(() => libraryCache || snapshot);
   useEffect(() => {
-    if (libraryCache) return;
     let live = true;
-    fetch('/api/r2-videos', { headers: { Accept: 'application/json' } })
-      .then((r) => (r.ok ? r.json() : { videos: [] }))
-      .then((d) => { libraryCache = Array.isArray(d.videos) ? d.videos : []; if (live) setVideos(libraryCache); })
-      .catch(() => {});
-    return () => { live = false; };
+    const controller = new AbortController();
+    fetch('/api/r2-videos', { headers: { Accept: 'application/json' }, signal:controller.signal })
+      .then(r=>r.ok?r.json():null)
+      .then(d=>{
+        if (!d?.configured || !Array.isArray(d.videos)) return;
+        libraryCache = d.videos.filter(v=>typeof v.key==='string' && v.key.startsWith('promo/') && v.videoUrl).map(v=>({...v,kind:v.kind||'teaser',source:'r2'}));
+        if(live) setVideos(libraryCache);
+      })
+      .catch(()=>{});
+    return ()=>{live=false;controller.abort();};
   }, []);
   return videos;
 }
-
-const plain = (u) => String(u || '').split('?')[0];
-
-/** Teasers and trailers: all R2 videos first, then film promos and numbered slots, without duplicates */
+const plain = u => {
+  const value = String(u || '').split('?')[0];
+  try { return decodeURIComponent(value); } catch { return value; }
+};
+export function uniquePromos(promos) {
+  const seen = new Set();
+  return promos.filter(p=>{
+    if(!p?.videoUrl || p.empty) return false;
+    const k=plain(p.videoUrl);
+    if(seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+/** All public promo objects first, then existing catalogue and legacy numbered slots. */
 export function useR2Promos(promos = []) {
   const slots = useR2Slots('promo', 6);
   const library = useR2Library();
   const merged = mergePromoSlots(promos, slots);
-  if (!library.length) return merged;
-  const inLibrary = new Set(library.map((v) => plain(v.videoUrl)));
-  return [...library, ...merged.filter((p) => !p.empty && !inLibrary.has(plain(p.videoUrl)))];
+  return uniquePromos([...library,...merged]);
 }

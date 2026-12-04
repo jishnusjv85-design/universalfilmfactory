@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { Booking, Content, Film, GalleryItem, Payment, Purchase, User } from '../models/index.js';
+import crypto from 'node:crypto';
+import { Booking, Content, Film, GalleryItem, Payment, Purchase, User, WatchCode } from '../models/index.js';
 import { ah, requireRole } from '../middleware/auth.js';
 
 const r = Router();
@@ -28,6 +29,10 @@ r.post('/tickets/redeem', requireRole('admin', 'theatre'), ah(async (req, res) =
 r.use(requireRole('admin'));
 
 r.get('/stats', ah(async (_req, res) => {
+  const [codesUsed, codesUnused] = await Promise.all([
+    WatchCode.countDocuments({ status: 'used' }),
+    WatchCode.countDocuments({ status: 'unused' }),
+  ]);
   const [users, reserved, confirmed, revenue, purchases] = await Promise.all([
     User.countDocuments(),
     Booking.countDocuments({ status: 'reserved' }),
@@ -35,7 +40,7 @@ r.get('/stats', ah(async (_req, res) => {
     Payment.aggregate([{ $match: { status: 'paid' } }, { $group: { _id: '$purpose', total: { $sum: '$amount' }, n: { $sum: 1 } } }]),
     Purchase.countDocuments(),
   ]);
-  res.json({ users, reserved, confirmed, purchases, revenue });
+  res.json({ users, reserved, confirmed, purchases, revenue, codesUsed, codesUnused });
 }));
 
 /* ---------- Generic CRUD helper ---------- */
@@ -81,6 +86,36 @@ r.get('/bookings', ah(async (req, res) => {
     .sort({ createdAt: -1 })
     .limit(500);
   res.json(rows);
+}));
+
+/* ---------- Watch codes for UCF Play (sold on WhatsApp) ---------- */
+r.get('/codes', ah(async (req, res) => {
+  const filter = req.query.status ? { status: req.query.status } : {};
+  res.json(await WatchCode.find(filter).populate('content', 'title slug').sort({ createdAt: -1 }).limit(500));
+}));
+
+r.post('/codes', ah(async (req, res) => {
+  const { tier, count = 1, customer, note } = req.body || {};
+  if (!['short', 'film', 'series'].includes(tier)) return res.status(400).json({ error: 'Choose short, film or series.' });
+  const n = Math.min(Math.max(Number(count) || 1, 1), 50);
+  const made = [];
+  while (made.length < n) {
+    const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+    try {
+      made.push(await WatchCode.create({ code, tier, customer, note, createdBy: req.user.id }));
+    } catch (e) {
+      if (e.code !== 11000) throw e; // duplicate code: try another
+    }
+  }
+  res.status(201).json(made);
+}));
+
+r.delete('/codes/:id', ah(async (req, res) => {
+  const wc = await WatchCode.findById(req.params.id);
+  if (!wc) return res.status(404).json({ error: 'Code not found.' });
+  if (wc.status === 'used') return res.status(400).json({ error: 'Used codes are kept as a record and cannot be deleted.' });
+  await wc.deleteOne();
+  res.json({ ok: true });
 }));
 
 r.put('/users/:id/role', ah(async (req, res) => {

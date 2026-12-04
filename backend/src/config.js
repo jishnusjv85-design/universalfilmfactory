@@ -34,6 +34,9 @@ export const config = {
       series: Number(process.env.PRICE_SERIES || 50),
     },
   },
+  // UCF Play is paid on WhatsApp: customers message this number, pay by UPI,
+  // and receive a 6-digit watch code. Digits only, with country code, e.g. 919876543210
+  whatsappNumber: (process.env.WHATSAPP_NUMBER || '').replace(/\D/g, ''),
   // 0 = lifetime access after purchase; otherwise number of days
   accessDays: Number(process.env.ACCESS_DAYS || 0),
 };

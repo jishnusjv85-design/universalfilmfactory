@@ -127,6 +127,23 @@ const paymentSchema = new Schema(
   opts
 );
 
+/* ---------- Watch codes (paid on WhatsApp, redeemed on the site) ---------- */
+// One code = one title at the code's price tier. Once used, it keeps working for that title only.
+const watchCodeSchema = new Schema(
+  {
+    code: { type: String, required: true, unique: true }, // 6 digits
+    tier: { type: String, enum: ['short', 'film', 'series'], required: true },
+    status: { type: String, enum: ['unused', 'used'], default: 'unused', index: true },
+    content: { type: Schema.Types.ObjectId, ref: 'Content' },
+    user: { type: Schema.Types.ObjectId, ref: 'User' },
+    customer: String, // name or phone, for the admin's records
+    note: String,
+    usedAt: Date,
+    createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
+  },
+  opts
+);
+
 /* ---------- Gallery / legacy ---------- */
 const gallerySchema = new Schema(
   {
@@ -146,4 +163,5 @@ export const Booking = models.Booking || model('Booking', bookingSchema);
 export const Content = models.Content || model('Content', contentSchema);
 export const Purchase = models.Purchase || model('Purchase', purchaseSchema);
 export const Payment = models.Payment || model('Payment', paymentSchema);
+export const WatchCode = models.WatchCode || model('WatchCode', watchCodeSchema);
 export const GalleryItem = models.GalleryItem || model('GalleryItem', gallerySchema);

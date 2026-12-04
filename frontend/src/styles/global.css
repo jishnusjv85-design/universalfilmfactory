@@ -512,8 +512,7 @@ tr:last-child td { border-bottom: 0; }
 .footer__brand { display: grid; gap: 1rem; justify-items: start; margin-bottom: 3rem; }
 .footer__logo { width: min(70vw, 300px); height: auto; }
 
-/* ==========================================================================
-   Brand palette overrides (from the logo): red letters, gold trim, emerald ring
+/* ===================================================================   Brand palette overrides (from the logo): red letters, gold trim, emerald ring
    ========================================================================== */
 .btn--bulb {
   background: linear-gradient(180deg, #f2412f 0%, #d11c16 55%, #a81110 100%);
@@ -587,3 +586,33 @@ tr:last-child td { border-bottom: 0; }
 .footer__cols a:hover { color: var(--bulb-hot); }
 .leader { background: radial-gradient(50% 50% at 50% 45%, rgba(227, 36, 27, 0.12), transparent 70%), #050404; }
 .toast--success { border-left-color: var(--green); }
+=======
+/* ---------- UCF Play: WhatsApp unlock ---------- */
+.unlock {
+  position: relative; width: min(460px, 100%); max-height: calc(100vh - 2rem); overflow-y: auto;
+  background: var(--velvet-up); border: 1px solid var(--light-faint); border-radius: 14px;
+  padding: 2rem 1.5rem 1.5rem; display: grid; gap: 1rem; text-align: left;
+}
+.unlock__close { position: absolute; top: 0.75rem; right: 0.75rem; }
+.unlock__price { font-family: var(--display); font-weight: 900; font-size: 3.4rem; line-height: 0.9; color: var(--bulb); }
+.unlock h2 { font-size: var(--t-lg); padding-right: 2.5rem; }
+.unlock__steps { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; color: var(--light-dim); }
+.unlock__steps li::marker { color: var(--bulb); font-weight: 700; }
+.btn--whatsapp { background: #25d366; border-color: #25d366; color: #052e16; font-weight: 700; min-height: 3.25rem; }
+.btn--whatsapp:hover { background: #3be07a; border-color: #3be07a; box-shadow: 0 10px 30px -10px rgba(37, 211, 102, 0.7); }
+.unlock__form { display: grid; gap: 0.5rem; padding-top: 1rem; border-top: 1px dashed var(--light-faint); }
+.unlock__form label { font-weight: 600; }
+.unlock__row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
+.code-input {
+  width: 100%; min-width: 0; min-height: 3.25rem; padding: 0.5rem 0.9rem; border-radius: 10px;
+  border: 1px solid var(--light-faint); background: var(--velvet-deep); color: var(--light);
+  font-family: var(--display); font-weight: 800; font-size: 1.9rem; letter-spacing: 0.35em; text-align: center;
+}
+.code-input::placeholder { color: rgba(248, 240, 224, 0.2); }
+.code-input:focus { outline: none; border-color: var(--bulb); }
+.howto { margin: 1.25rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; color: var(--light-dim); }
+.howto li::marker { color: var(--bulb); font-weight: 700; }
+.code-fresh { display: grid; gap: 0.75rem; margin-bottom: 2rem; }
+.code-fresh__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; background: var(--velvet-deep); border: 1px solid var(--bulb); border-radius: 10px; padding: 0.9rem 1.1rem; }
+.code-fresh__item b { font-family: var(--display); font-size: 2.2rem; letter-spacing: 0.18em; color: var(--bulb-hot); line-height: 1; }
+.code-pill { font-family: var(--display); font-size: 1.25rem; letter-spacing: 0.12em; }

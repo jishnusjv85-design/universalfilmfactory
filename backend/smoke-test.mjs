@@ -49,6 +49,23 @@ if (process.env.ADMIN_EMAIL) {
   ok(red.remaining === 11, 'ticket redeemed, 11 left');
   // put the film back
   await call('PUT', `/admin/films/${shooting.id}`, { status: 'shooting', releaseDate: null }, admin.token);
+
+  // UCF Play watch codes (sold on WhatsApp)
+  const all = await call('GET', '/content', null, '');
+  const shorts = all.filter((c) => c.type === 'short');
+  const film = all.find((c) => c.type === 'film');
+  const [wc] = await call('POST', '/admin/codes', { tier: 'short', customer: 'smoke test' }, admin.token);
+  ok(/^\d{6}$/.test(wc.code), `admin created watch code ${wc.code}`);
+  let wrongTier = false;
+  try { await call('POST', `/content/${film.slug}/redeem`, { code: wc.code }, ''); } catch { wrongTier = true; }
+  ok(wrongTier, 'a ₹10 code is refused on a ₹20 film');
+  const unlocked = await call('POST', `/content/${shorts[0].slug}/redeem`, { code: wc.code }, '');
+  ok(unlocked.videoUrl, 'code unlocks a short film without signing in');
+  const again = await fetch(`${API}/api/content/${shorts[0].slug}/stream`, { headers: { 'X-Watch-Code': wc.code } });
+  ok(again.ok, 'the same code keeps working on that short');
+  let reused = false;
+  try { await call('POST', `/content/${shorts[1].slug}/redeem`, { code: wc.code }, ''); } catch { reused = true; }
+  ok(reused, 'the code cannot unlock a second short');
 }
 
 const content = await call('GET', '/content');

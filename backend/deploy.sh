@@ -9,7 +9,7 @@
 #   git -C /opt/ucf pull || git clone https://github.com/jishnusjv85-design/universalfilmfactory.git /opt/ucf
 #   bash /opt/ucf/backend/deploy.sh
 #
-# Optional overrides:  API_DOMAIN=... SITE_DOMAIN=... API_PORT=... CERTBOT_EMAIL=you@x.com bash deploy.sh
+# Optional overrides:  API_DOMAIN=... SITE_DOMAIN=... API_PORT=... CERTBOT_EMAIL=you@x.com WHATSAPP_NUMBER=91XXXXXXXXXX bash deploy.sh
 # =============================================================================
 set -euo pipefail
 
@@ -84,6 +84,14 @@ main() {
     echo "API_PORT=$API_PORT" >> .env
   fi
   sed -i 's|^NODE_ENV=.*|NODE_ENV=production|' .env
+  if ! grep -q '^WHATSAPP_NUMBER=' .env; then
+    echo "WHATSAPP_NUMBER=${WHATSAPP_NUMBER:-}" >> .env
+  elif [ -n "${WHATSAPP_NUMBER:-}" ]; then
+    sed -i "s|^WHATSAPP_NUMBER=.*|WHATSAPP_NUMBER=$WHATSAPP_NUMBER|" .env
+  fi
+  if ! grep -Eq '^WHATSAPP_NUMBER=[0-9]{10,15}$' .env || grep -q '^WHATSAPP_NUMBER=919876543210$' .env; then
+    warn "Set the studio's WhatsApp number for UCF Play payments, e.g.:  WHATSAPP_NUMBER=919XXXXXXXXX bash $0"
+  fi
 
   # --- 5. Build and start -------------------------------------------------------
   log "Building and starting containers (first build takes a few minutes)"

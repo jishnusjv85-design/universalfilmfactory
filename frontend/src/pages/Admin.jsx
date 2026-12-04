@@ -268,7 +268,7 @@ function Redeem() {
     <form className="form" onSubmit={submit} style={{ maxWidth: 520, marginTop: 0 }}>
       <p className="muted">Theatre staff type or scan the ticket code. Each code works once.</p>
       <div className="field"><label htmlFor="code">Ticket code</label><input id="code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="UCF-XXXX-XXXX" required /></div>
-      <div className="field"><label htmlFor="th">Theatre</label><input id="th" value={theatre} onChange={(e) => setTheatre(e.target.value)} placeholder="e.g. Crown Theatre, Kozhikode" /></div>
+      <div className="field"><label htmlFor="th">Theatre</label><input id="th" value={theatre} onChange={(e) => setTheatre(e.target.value)} placeholder="e.g. Crown Theatre, Kerala" /></div>
       <button className="btn btn--bulb">Admit ticket</button>
       {result && <p className={result.ok ? 'toast toast--success' : 'form-error'} role="status">{result.text}</p>}
     </form>

@@ -1,10 +1,26 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { FilmCard, Poster, ScreenButton, TitleCard } from './ui.jsx';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { FilmCard, Poster, ScreenButton, StatusChip, TitleCard } from './ui.jsx';
 import { canPrebook, inr, longDate } from '../lib/format.js';
 
 const EASE = [0.22, 1, 0.36, 1];
+const HERO_DURATION_MS = 30000;
+const TEASER_DURATION_MS = 15000;
+const KIND_LABEL = {
+  trailer: 'Official Trailer',
+  teaser: 'Official Teaser',
+  'first-look': 'First Look',
+  announcement: 'Launch Announcement',
+  making: 'On Set Preview',
+};
+const KIND_PRIORITY = {
+  trailer: 0,
+  teaser: 1,
+  'first-look': 2,
+  announcement: 3,
+  making: 4,
+};
 
 export const useMedia = (q) => {
   const [m, setM] = useState(() => window.matchMedia(q).matches);
@@ -17,17 +33,108 @@ export const useMedia = (q) => {
   return m;
 };
 
-/* ---------------- Hero: a letterboxed screen that tightens to scope as you scroll ---------------- */
-export function Hero({ film }) {
+/* ---------------- Hero: studio screen (30s) + teaser/trailer launch stage (15s each) ---------------- */
+export function Hero({ film, films = [], promos = [], onPlayPromo, paused = false }) {
   const ref = useRef(null);
+  const videoRef = useRef(null);
+  const elapsedRef = useRef(0);
   const reduce = useReducedMotion();
   const [delay] = useState(() => (sessionStorage.getItem('ucf-leader') ? 0.15 : 2.35));
+  const [leaderDone, setLeaderDone] = useState(() => Boolean(sessionStorage.getItem('ucf-leader')));
+  const [mode, setMode] = useState('studio');
+  const [teaserIndex, setTeaserIndex] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [userPaused, setUserPaused] = useState(false);
+  const [muted, setMuted] = useState(true);
+
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const bar = useTransform(p, [0, 1], ['6vh', '19vh']);
   const scale = useTransform(p, [0, 1], [1, 1.16]);
   const copyY = useTransform(p, [0, 0.9], [0, -90]);
   const copyO = useTransform(p, [0.45, 0.95], [1, 0]);
   const promo = film?.promos?.[0];
+
+  const launchPromos = useMemo(() => {
+    const filmMap = Object.fromEntries(films.map((f) => [f.slug, f]));
+    return promos
+      .filter((item) => item.videoUrl)
+      .map((item) => ({ ...item, film: filmMap[item.filmSlug] }))
+      .sort((a, b) => (KIND_PRIORITY[a.kind] ?? 5) - (KIND_PRIORITY[b.kind] ?? 5));
+  }, [films, promos]);
+
+  const safeIndex = launchPromos.length ? teaserIndex % launchPromos.length : 0;
+  const activeLaunch = launchPromos[safeIndex];
+  const isLaunch = mode === 'launch' && Boolean(activeLaunch);
+
+  useEffect(() => {
+    if (leaderDone) return;
+    const t = setTimeout(() => setLeaderDone(true), 2350);
+    return () => clearTimeout(t);
+  }, [leaderDone]);
+
+  useEffect(() => {
+    if (!leaderDone || !launchPromos.length || paused || userPaused) return;
+    let last = Date.now();
+    const id = setInterval(() => {
+      const now = Date.now();
+      const dt = Math.min(now - last, 500);
+      last = now;
+      const duration = mode === 'studio' ? HERO_DURATION_MS : TEASER_DURATION_MS;
+      const next = elapsedRef.current + dt;
+      if (next >= duration) {
+        elapsedRef.current = 0;
+        setElapsed(0);
+        if (mode === 'studio') {
+          setMode('launch');
+          setTeaserIndex(0);
+        } else if (safeIndex + 1 < launchPromos.length) {
+          setTeaserIndex(safeIndex + 1);
+        } else {
+          setMode('studio');
+          setTeaserIndex(0);
+        }
+      } else {
+        elapsedRef.current = next;
+        setElapsed(next);
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, [leaderDone, launchPromos.length, paused, userPaused, mode, safeIndex]);
+
+  useEffect(() => {
+    if (!isLaunch || !videoRef.current) return;
+    const el = videoRef.current;
+    el.currentTime = 0;
+    const playPromise = el.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        if (!muted) {
+          setMuted(true);
+          el.muted = true;
+          el.play().catch(() => {});
+        }
+      });
+    }
+  }, [isLaunch, activeLaunch?.videoUrl, safeIndex, muted]);
+
+  const selectMode = (nextMode) => {
+    if (nextMode === 'launch' && !launchPromos.length) return;
+    elapsedRef.current = 0;
+    setElapsed(0);
+    if (nextMode === 'launch') setTeaserIndex(0);
+    setMode(nextMode);
+  };
+
+  const selectTeaser = (index) => {
+    elapsedRef.current = 0;
+    setElapsed(0);
+    setMode('launch');
+    setTeaserIndex(index);
+  };
+
+  const activeDuration = isLaunch ? TEASER_DURATION_MS : HERO_DURATION_MS;
+  const progress = Math.min(1, Math.max(0, elapsed / activeDuration));
+  const remainingSec = Math.max(1, Math.ceil((activeDuration - elapsed) / 1000));
 
   const line = (text, i) => (
     <span className="line">
@@ -42,38 +149,210 @@ export function Hero({ film }) {
   );
 
   return (
-    <section className="hero" ref={ref} aria-label="Universal Cinema Factory">
+    <section className="hero" ref={ref} aria-label={isLaunch ? 'Latest teaser and trailer launch' : 'Universal Cinema Factory'}>
       <div className="hero__stage">
         <motion.div className="hero__screen" style={reduce ? undefined : { scale }}>
-          {promo ? (
-            <video src={promo.videoUrl} poster={promo.thumbnail} autoPlay muted loop playsInline preload="metadata" />
-          ) : (
-            <div className="hero__fallback" />
-          )}
+          <AnimatePresence mode="sync">
+            {isLaunch ? (
+              <motion.video
+                key={`launch-${activeLaunch.id || safeIndex}`}
+                ref={videoRef}
+                src={activeLaunch.videoUrl}
+                poster={activeLaunch.thumbnail}
+                autoPlay
+                muted={muted}
+                loop
+                playsInline
+                preload="auto"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reduce ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.55, ease: EASE }}
+              />
+            ) : promo ? (
+              <motion.video
+                key="studio-hero-video"
+                src={promo.videoUrl}
+                poster={promo.thumbnail}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reduce ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.55, ease: EASE }}
+              />
+            ) : (
+              <div className="hero__fallback" />
+            )}
+          </AnimatePresence>
           <div className="hero__shade" />
         </motion.div>
         <motion.div className="hero__bar hero__bar--top" style={{ height: bar }} />
         <motion.div className="hero__bar hero__bar--bottom" style={{ height: bar }} />
 
-        {film && (
+        {launchPromos.length > 0 && (
+          <div className="hero__topbar">
+            <div className="hero__switcher" role="tablist" aria-label="Hero showcase mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isLaunch}
+                className={`hero__tab ${!isLaunch ? 'hero__tab--active' : ''}`}
+                onClick={() => selectMode('studio')}
+              >
+                <span>01 Studio</span>
+                {!isLaunch && <span className="hero__tab-bar" style={{ transform: `scaleX(${progress})` }} />}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isLaunch}
+                className={`hero__tab ${isLaunch ? 'hero__tab--active' : ''}`}
+                onClick={() => selectMode('launch')}
+              >
+                <span>02 Latest Teaser Launch</span>
+                {isLaunch && <span className="hero__tab-bar" style={{ transform: `scaleX(${progress})` }} />}
+              </button>
+            </div>
+
+            <div className="hero__meta">
+              {isLaunch ? (
+                <>
+                  <span className="chip chip--shooting">
+                    <i aria-hidden="true" />
+                    Teaser {safeIndex + 1}/{launchPromos.length} · {remainingSec}s
+                  </span>
+                  <button
+                    type="button"
+                    className="hero__ctrl"
+                    onClick={() => setMuted((m) => !m)}
+                    aria-label={muted ? 'Unmute teaser video' : 'Mute teaser video'}
+                  >
+                    {muted ? 'Unmute' : 'Mute'}
+                  </button>
+                  <button
+                    type="button"
+                    className="hero__ctrl"
+                    onClick={() => setUserPaused((v) => !v)}
+                  >
+                    {userPaused ? 'Resume' : 'Pause'}
+                  </button>
+                </>
+              ) : (
+                <>
+                  {film && (
+                    <span className="chip hero__desktop-chip">
+                      <i aria-hidden="true" />
+                      Playing: {promo?.title}, {film.title}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="hero__ctrl"
+                    onClick={() => selectMode('launch')}
+                  >
+                    Teaser launch in {remainingSec}s →
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {!launchPromos.length && film && (
           <motion.div className="hero__reel" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: delay + 0.8 }}>
             <span className="chip"><i aria-hidden="true" />Playing: {promo?.title}, {film.title}</span>
           </motion.div>
         )}
 
         <motion.div className="hero__copy" style={reduce ? undefined : { y: copyY, opacity: copyO }}>
-          <h1 className="hero__title">
-            {line('Universal', 0)}
-            {line('Cinema', 1)}
-            {line('Factory', 2)}
-          </h1>
-          <motion.div className="hero__sub" initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: delay + 0.55 }}>
-            <p>Films made in Kozhikode for every screen. Pre-book our next film while it is still being shot.</p>
-            <div className="hero__ctas">
-              <Link to="/prebook" className="btn btn--bulb">Pre-book for ₹100</Link>
-              <Link to="/promos" className="btn"><span className="play-dot" aria-hidden="true" />Watch promos</Link>
-            </div>
-          </motion.div>
+          <AnimatePresence mode="wait">
+            {isLaunch ? (
+              <motion.div
+                key={`launch-copy-${activeLaunch.id || safeIndex}`}
+                className="hero__launch"
+                initial={reduce ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? undefined : { opacity: 0, y: -12 }}
+                transition={{ duration: 0.45, ease: EASE }}
+              >
+                <div className="hero__launch-tags">
+                  <span className="chip chip--shooting">
+                    <i aria-hidden="true" />
+                    {KIND_LABEL[activeLaunch.kind] || 'New Launch'}
+                  </span>
+                  {activeLaunch.film?.status && <StatusChip status={activeLaunch.film.status} />}
+                </div>
+                <h2 className="hero__launch-title">{activeLaunch.filmTitle}</h2>
+                <div className="hero__sub">
+                  <p>
+                    <strong>{activeLaunch.title}</strong>
+                    {activeLaunch.film?.tagline ? ` — ${activeLaunch.film.tagline}` : ''}
+                  </p>
+                  <div className="hero__ctas">
+                    <button
+                      type="button"
+                      className="btn btn--bulb"
+                      onClick={() => onPlayPromo?.(activeLaunch)}
+                    >
+                      <span className="play-dot" aria-hidden="true" />
+                      Watch full video
+                    </button>
+                    <Link to={`/films/${activeLaunch.filmSlug}`} className="btn">
+                      {activeLaunch.film?.prebookOpen ? 'Pre-book for ₹100' : 'Explore film'}
+                    </Link>
+                  </div>
+                </div>
+                <div className="hero__queue" role="list" aria-label="Latest teasers and trailers">
+                  {launchPromos.map((item, idx) => {
+                    const active = idx === safeIndex;
+                    return (
+                      <button
+                        key={item.id || idx}
+                        type="button"
+                        role="listitem"
+                        className={`hero__qitem ${active ? 'hero__qitem--active' : ''}`}
+                        onClick={() => selectTeaser(idx)}
+                      >
+                        <span className="hero__qnum">{String(idx + 1).padStart(2, '0')}</span>
+                        <span className="hero__qtext">
+                          <strong>{item.filmTitle}</strong>
+                          <small>{item.title}</small>
+                        </span>
+                        {active && (
+                          <span className="hero__qprog" style={{ transform: `scaleX(${progress})` }} />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="studio-copy"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reduce ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.4, ease: EASE }}
+              >
+                <h1 className="hero__title">
+                  {line('Universal', 0)}
+                  {line('Cinema', 1)}
+                  {line('Factory', 2)}
+                </h1>
+                <motion.div className="hero__sub" initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: delay + 0.55 }}>
+                  <p>Films made in Kerala for every screen. Pre-book our next film while it is still being shot.</p>
+                  <div className="hero__ctas">
+                    <Link to="/prebook" className="btn btn--bulb">Pre-book for ₹100</Link>
+                    <Link to="/promos" className="btn"><span className="play-dot" aria-hidden="true" />Watch promos</Link>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
         <span className="hero__scrollcue" aria-hidden="true">Scroll</span>
       </div>
@@ -264,7 +543,7 @@ export function PlayShelf({ items }) {
 
 /* ---------------- Legacy ---------------- */
 export const MILESTONES = [
-  { year: 2010, title: 'A room above a printing press', text: 'Universal Cinema Factory starts in Kozhikode with three people and one camera.' },
+  { year: 2010, title: 'A room above a printing press', text: 'Universal Cinema Factory starts in Kerala with three people and one camera.' },
   { year: 2012, title: 'First feature', text: 'Our first film opens in 40 theatres across Kerala.' },
   { year: 2019, title: 'State recognition', text: 'Our crew is honoured at the state film awards.' },
   { year: 2023, title: 'Salt & Saffron', text: 'Our biggest release so far, now streaming on UCF Play.' },

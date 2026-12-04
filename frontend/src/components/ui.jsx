@@ -69,7 +69,7 @@ export function FilmCard({ film }) {
         {!film.comingSoon && <StatusChip status={film.status} />}
       </div>
       <div>
-        <h3>{film.title}</h3>
+        {!film.comingSoon && <h3>{film.title}</h3>}
         <p className="film-card__line">{filmLine(film)}</p>
       </div>
     </Link>

@@ -43,9 +43,14 @@ const load = () => {
     db.codes = db.codes || [];
     // Fields added to the seed after a browser cached its demo copy
     let changed = false;
-    const renamed = db.films.find((f) => f.slug === 'the-last-ferry-to-beypore');
-    if (renamed) {
-      Object.assign(renamed, { slug: 'coming-soon', title: 'Coming Soon' });
+    db.applied = db.applied || [];
+    if (!db.applied.includes('coming-soon-v2')) {
+      const f = db.films.find((x) => x.slug === 'the-last-ferry-to-beypore' || x.slug === 'coming-soon');
+      const sf = seed.films.find((x) => x.slug === 'coming-soon');
+      if (f && sf) {
+        for (const k of ['slug', 'title', 'genre', 'statusLine', 'comingSoon', 'poster', 'backdrop']) f[k] = sf[k];
+      }
+      db.applied.push('coming-soon-v2');
       changed = true;
     }
     for (const sf of seed.films) {

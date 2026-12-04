@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Modal } from '../components/ui.jsx';
 import { rooms, media, craft } from '../lib/cinemaGallery.js';
+import credits from '../lib/galleryCredits.json';
 import '../styles/cinema-gallery.css';
 
 const regions = ['All cinema', 'World', 'India', 'Technology'];
@@ -38,13 +39,11 @@ const TRIVIA = {
 const triviaFor = (item) => TRIVIA[item.title] || `${item.title} sits within the ${item.country} tradition of cinema. Its story is part of the larger shift described in this exhibition: new tools and local voices continually expanding what a film can be.`;
 const roomNumber = (room) => String(rooms.findIndex((entry) => entry.id === room.id) + 1).padStart(2, '0');
 
-// Fall back to the exact Commons filename if a CDN URL has moved; do not substitute
-// an unrelated photograph. A locally rendered film-camera emblem remains visible on failure.
+// Images are served from our own site (public/images/gallery/, see scripts/fetch-gallery-images.mjs).
+// Never substitute an unrelated photograph: if one is missing, the film-camera emblem stays visible.
 function Frame({ item, large = false }) {
   const [attempt, setAttempt] = useState(0);
-  const file = item.image?.file || (item.image?.page || '').split('/File:')[1];
-  const retry = file && 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(decodeURIComponent(file).replaceAll(' ','_'));
-  const src = attempt === 0 ? item.image?.src : attempt === 1 ? retry : null;
+  const src = attempt === 0 ? item.image?.src : null;
   return <div className={'museum-frame' + (large ? ' museum-frame--large' : '')}>
     <div className="museum-frame__fallback" aria-hidden="true">
       <svg viewBox="0 0 180 100" width="126" height="70" fill="none" stroke="currentColor" strokeWidth="2">
@@ -57,31 +56,10 @@ function Frame({ item, large = false }) {
     <span className="museum-frame__tag">{item.region}</span>
   </div>;
 }
-const metaCache = new Map();
-function getCommonsMeta(image) {
-  if (!image?.file) return Promise.resolve(null);
-  if (!metaCache.has(image.file)) {
-    const params = new URLSearchParams({action:'query',titles:'File:'+image.file,prop:'imageinfo',iiprop:'extmetadata',format:'json',origin:'*'});
-    const request = fetch('https://commons.wikimedia.org/w/api.php?' + params).then(r=>r.ok?r.json():null).then(data=>{
-      const m = Object.values(data?.query?.pages || {})[0]?.imageinfo?.[0]?.extmetadata;
-      if (!m) return null;
-      const plain = value => new DOMParser().parseFromString(value || '', 'text/html').body.textContent.trim();
-      const url = m.LicenseUrl?.value;
-      return {credit:plain(m.Artist?.value),license:plain(m.LicenseShortName?.value),url:typeof url==='string' && /^https?:\/\//.test(url)?url:null};
-    }).catch(()=>null);
-    metaCache.set(image.file,request);
-  }
-  return metaCache.get(image.file);
-}
+// Credits and licenses come from galleryCredits.json (saved from each file's Commons record).
 function Credit({ image }) {
-  const [meta,setMeta] = useState(null);
-  useEffect(()=>{
-    let active=true;
-    setMeta(null);
-    if(image?.file) getCommonsMeta(image).then(m=>{if(active)setMeta(m);});
-    return ()=>{active=false;};
-  },[image]);
   if (!image) return null;
+  const meta = credits[image.file];
   const license = meta?.license || image.license;
   return <small className="museum-credit">{image.description} · <a href={image.page} {...external}>{meta?.credit || image.credit}</a> · <a href={meta?.url || licenseUrl(license) || image.page} {...external}>{license}</a> · <a href={image.page} {...external}>Source & rights</a></small>;
 }

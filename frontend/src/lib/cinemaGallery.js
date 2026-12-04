@@ -1,8 +1,16 @@
 // UCF cinema museum: curated editorial milestones; linked imagery is credited per exhibit.
 // Each exhibit has a specific archival visual; modern titles may use labelled related photographs.
 // Commons file records remain the authority for rights and attribution.
-const commons = (file, hash, credit, license = 'Public domain', description = 'Archival image') => ({
-  src: 'https://upload.wikimedia.org/wikipedia/commons/' + hash + '/' + encodeURIComponent(file.replaceAll(' ', '_')),
+// Images are served from our own site (public/images/gallery/), downloaded once by
+// scripts/fetch-gallery-images.mjs — Wikimedia rate-limits hotlinked originals.
+// `page` still links each image to its Commons record for credit and rights.
+export const galleryPath = (file) => '/images/gallery/' + file
+  .normalize('NFKD').replace(/[̀-ͯ]/g, '')
+  .toLowerCase().replace(/\.jpeg$/, '.jpg')
+  .replace(/[^a-z0-9.]+/g, '-').replace(/-+(?=\.)/g, '').replace(/^-+/, '');
+const commons = (file, _hash, credit, license = 'Public domain', description = 'Archival image') => ({
+  src: galleryPath(file),
+  file,
   page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_')),
   credit, license, description
 });
@@ -217,8 +225,8 @@ const archiveFiles = {
     "description": "Director Bharathiraja with art director M. Prabakaran"
   },
   "Sankarabharanam": {
-    "file": "Vishwanath at National Film Awards Function 2017.jpg",
-    "hash": "0/01",
+    "file": "K. Vishwanath at National Film Awards Function 2017.jpg",
+    "hash": "6/63",
     "credit": "See archival creator record",
     "license": "See archive license",
     "description": "Director K. Viswanath at the National Film Awards, 2017"

@@ -3,12 +3,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { usePricing } from '../lib/usePricing.js';
 import { STAGES, STATUS, canPrebook, inr, longDate } from '../lib/format.js';
-import { FilmCard, Loading, Poster, ScreenButton, StatusChip, VideoModal } from '../components/ui.jsx';
+import { FilmCard, Loading, Poster, PreviewImage, ScreenButton, StatusChip, VideoModal } from '../components/ui.jsx';
 import { TicketExplainer } from '../components/sections.jsx';
 import PrebookPay from '../components/PrebookPay.jsx';
 import ComingSoonPage from '../components/ComingSoonPage.jsx';
 import { useR2Promos } from '../lib/r2Media.js';
 import R2VideoSection from '../components/R2VideoSection.jsx';
+import '../styles/promos-page.css';
 
 export function FilmsPage() {
   const [films, setFilms] = useState(null);
@@ -213,35 +214,58 @@ export function PrebookPage() {
   );
 }
 
+const promoKey = p => p.id || p.videoUrl;
+const promoKind = { teaser: 'Teaser', trailer: 'Trailer', 'first-look': 'First look', announcement: 'Announcement', making: 'On set preview' };
+
 export function PromosPage() {
   const [promos, setPromos] = useState(null);
   const [film, setFilm] = useState('all');
+  const [selected, setSelected] = useState(null);
   const [video, setVideo] = useState(null);
   useEffect(() => { api.promos().then(setPromos).catch(() => setPromos([])); }, []);
-  const displayPromos = useR2Promos(promos || []);
-  const films = [...new Set(displayPromos.filter((p) => !p.empty).map((p) => p.filmTitle))];
-  const shown = displayPromos.filter((p) => film === 'all' || p.filmTitle === film);
+  const displayPromos = useR2Promos(promos || []).filter(p => p.videoUrl && !p.empty);
+  const films = [...new Set(displayPromos.map(p => p.filmTitle).filter(Boolean))];
+  const shown = displayPromos.filter(p => film === 'all' || p.filmTitle === film);
+  const main = shown.find(p => promoKey(p) === selected) || shown[0];
   return (
-    <div className="page-top section">
+    <div className="page-top trailers-page">
       <div className="wrap">
-        <h1 className="page-title">Promos</h1>
-        <p className="muted" style={{ fontSize: 'var(--t-md)', marginBottom: '2rem' }}>Teasers, first looks and trailers from every film we make.</p>
-        <div className="tabs" role="group" aria-label="Filter by film">
-          <button className="tab" aria-pressed={film === 'all'} onClick={() => setFilm('all')}>All films</button>
-          {films.map((f) => <button key={f} className="tab" aria-pressed={film === f} onClick={() => setFilm(f)}>{f}</button>)}
-        </div>
-        {!promos && !displayPromos.length ? <Loading /> : (
-          <div className="promo-grid">
-            {shown.map((p, i) => (
-              <div key={p.id || i} className="stack" style={{ gap: '0.75rem' }}>
-                <ScreenButton promo={p} onPlay={setVideo} />
-                {p.filmSlug && <Link className="muted" style={{ fontSize: 'var(--t-sm)' }} to={`/films/${p.filmSlug}`}>From {p.filmTitle}</Link>}
+        <header className="trailers-page__head">
+          <div><h1 className="trailers-page__title">Trailers</h1><p className="muted">First looks, teasers and trailers.</p></div>
+          {films.length > 1 && <label className="trailers-page__filter">Browse by film
+            <select value={film} onChange={e=>{setFilm(e.target.value);setSelected(null);}}>
+              <option value="all">All films</option>
+              {films.map(f=><option key={f} value={f}>{f}</option>)}
+            </select>
+          </label>}
+        </header>
+        {!main ? (!promos ? <Loading /> : <p className="muted">No trailers in this selection.</p>) : (
+          <div className="trailers-page__showcase">
+            <section className="trailers-page__featured" aria-label="Featured trailer">
+              <ScreenButton key={promoKey(main)} promo={main} onPlay={setVideo} large />
+              <div className="trailers-page__featured-meta">
+                <div><span className="trailers-page__eyebrow">{promoKind[main.kind] || 'Promo'}</span>
+                  <h2>{main.title}</h2><p className="muted">{main.filmTitle || 'Universal Cinema Factory'}</p></div>
+                <button type="button" className="btn btn--bulb btn--sm" onClick={()=>setVideo(main)}><span className="play-dot" aria-hidden="true"/>Watch now</button>
               </div>
-            ))}
+              {main.filmSlug && <Link to={`/films/${main.filmSlug}`} className="trailers-page__film-link">Explore film ↗</Link>}
+            </section>
+            <aside className="trailers-page__playlist" aria-label="Trailer playlist">
+              <div className="trailers-page__playlist-head"><h2>Up next</h2><span className="muted">{shown.length} {shown.length === 1 ? 'video' : 'videos'}</span></div>
+              <div className="trailers-page__rows">
+                {shown.map((p,i)=>{
+                  const active=promoKey(p)===promoKey(main);
+                  return <button type="button" key={promoKey(p)} className="promo-row trailers-page__row" aria-current={active ? 'true' : undefined} aria-label={(active ? 'Play ' : 'Select ')+p.title} onClick={()=>active ? setVideo(p) : setSelected(promoKey(p))}>
+                    <span className="thumb"><PreviewImage key={promoKey(p)} promo={p}/><span className="trailers-page__thumb-play" aria-hidden="true"><span className="play-dot"/></span></span>
+                    <span className="trailers-page__row-copy"><strong>{p.title}</strong><small>{p.filmTitle || 'Universal Cinema Factory'}</small><span className="trailers-page__row-kind">{active ? 'Selected · Watch now' : promoKind[p.kind] || 'Promo'}</span></span>
+                  </button>;
+                })}
+              </div>
+            </aside>
           </div>
         )}
       </div>
-      <VideoModal video={video} onClose={() => setVideo(null)} />
+      <VideoModal video={video} onClose={()=>setVideo(null)} />
     </div>
   );
 }

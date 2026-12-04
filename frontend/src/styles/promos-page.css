@@ -1,0 +1,49 @@
+/* Dedicated trailer theatre: large feature screen and compact selectable playlist. */
+.trailers-page {
+  background: var(--velvet);
+  min-height: 85vh;
+  padding-top: clamp(6rem, 10vw, 8rem);
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+.trailers-page__head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.75rem); }
+.trailers-page__title { font-size: clamp(3rem, 6vw, 5rem); font-weight: 900; line-height: .95; }
+.trailers-page__head p { margin: .6rem 0 0; font-size: var(--t-base); }
+.trailers-page__filter { display: grid; gap: .35rem; font-size: var(--t-sm); color: var(--light-dim); }
+.trailers-page__filter select { background: var(--velvet-deep); color: var(--light); border: 1px solid var(--light-faint); border-radius: 5px; padding: .55rem .8rem; font: inherit; max-width: min(100%,280px); color-scheme: dark; }
+.trailers-page__showcase { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.5rem; align-items: start; }
+.trailers-page__featured { min-width: 0; }
+.trailers-page__featured .screen-btn { border-radius: 5px; box-shadow: 0 12px 35px rgba(0,0,0,.2); }
+.trailers-page__featured .screen-btn__label h3 { font-size: clamp(1.45rem,3vw,2.6rem); }
+.trailers-page__featured .play-ring { width: clamp(44px,6vw,64px); height: clamp(44px,6vw,64px); }
+.trailers-page__featured-meta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.15rem 0 .5rem; }
+.trailers-page__featured-meta h2 { font-size: var(--t-xl); line-height: 1.1; margin: .3rem 0; overflow-wrap: anywhere; }
+.trailers-page__featured-meta p { margin: 0; font-size: var(--t-sm); }
+.trailers-page__eyebrow,.trailers-page__row-kind { color: var(--bulb); font-size: .75rem; letter-spacing: .09em; text-transform: uppercase; }
+.trailers-page__film-link { display: inline-block; color: var(--bulb); margin-top: .5rem; text-decoration: underline; font-size: var(--t-sm); }
+.trailers-page__playlist { min-width: 0; }
+.trailers-page__playlist-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 0 .55rem .5rem; }
+.trailers-page__playlist-head h2 { font-family: var(--body); font-weight: 600; font-size: .95rem; }
+.trailers-page__playlist-head span { font-size: .8rem; }
+.trailers-page__rows { display: grid; gap: .3rem; }
+.trailers-page__row { grid-template-columns: clamp(96px, 11vw, 150px) minmax(0,1fr); gap: .75rem; border: 1px solid transparent; border-radius: 5px; padding: .5rem; min-width: 0; }
+.trailers-page__row[aria-current="true"] { background: var(--light-faint); border-color: rgba(255,181,71,.32); }
+.trailers-page__row .thumb { display: block; width: 100%; }
+.trailers-page__row .thumb .poster { width: 100%; height: 100%; }
+.trailers-page__row .thumb video { width: 100%; height: 100%; object-fit: cover; }
+.trailers-page__thumb-play { position: absolute; inset: auto .4rem .4rem auto; border-radius: 50%; background: rgba(28,6,12,.85); color: var(--light); width: 26px; height: 26px; display: grid; place-items: center; pointer-events: none; }
+.trailers-page__row[aria-current="true"] .trailers-page__thumb-play { background: var(--bulb); color: var(--velvet-deep); }
+.trailers-page__thumb-play .play-dot { border-left-width: 7px; border-top-width: 4px; border-bottom-width: 4px; margin-left: 2px; }
+.trailers-page__row-copy { min-width: 0; display: grid; gap: .25rem; }
+.trailers-page__row-copy strong { font-size: .98rem; line-height: 1.25; overflow-wrap: anywhere; }
+.trailers-page__row-copy small { font-size: .8rem; line-height: 1.3; }
+.trailers-page__row-kind { font-size: .66rem; line-height: 1.2; }
+@media(min-width: 900px) {
+  .trailers-page__showcase { grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); gap: clamp(1rem,2.2vw,2rem); }
+  .trailers-page__rows { max-height: min(75vh,760px); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--curtain) transparent; padding: 3px; }
+}
+@media(max-width: 560px) {
+  .trailers-page__featured-meta { align-items: start; }
+  .trailers-page__featured-meta .btn { flex: none; }
+  .trailers-page__featured-meta h2 { font-size: var(--t-lg); }
+  .trailers-page__row { grid-template-columns: 112px minmax(0,1fr); }
+}

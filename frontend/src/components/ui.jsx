@@ -66,7 +66,7 @@ export function FilmCard({ film }) {
     <Link to={`/films/${film.slug}`} className="film-card">
       <div className="film-card__poster">
         <Poster title={film.title} palette={film.palette} image={film.poster} credit={film.genre?.join(' / ')} />
-        <StatusChip status={film.status} />
+        {!film.comingSoon && <StatusChip status={film.status} />}
       </div>
       <div>
         <h3>{film.title}</h3>

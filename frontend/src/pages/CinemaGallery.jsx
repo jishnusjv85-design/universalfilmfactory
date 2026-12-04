@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Modal } from '../components/ui.jsx';
 import { rooms, media, craft } from '../lib/cinemaGallery.js';
@@ -85,6 +85,104 @@ function Credit({ image }) {
   const license = meta?.license || image.license;
   return <small className="museum-credit">{image.description} · <a href={image.page} {...external}>{meta?.credit || image.credit}</a> · <a href={meta?.url || licenseUrl(license) || image.page} {...external}>{license}</a> · <a href={image.page} {...external}>Source & rights</a></small>;
 }
+// Gallery controls are defined locally so the route can render independently.
+function Timeline({ activeRoom, onSelect }) {
+  return <section className="museum-timeline" aria-label="Cinema history timeline">
+    <div className="museum-timeline__head">
+      <div><span className="museum-kicker">1878 — 2026</span><h2>Travel through time</h2></div>
+      <p>Choose an era to explore its landmark films, artists and discoveries.</p>
+    </div>
+    <div className="museum-timeline__rail">
+      {rooms.map(room => <button type="button" key={room.id}
+        className={'museum-timeline__stop' + (activeRoom === room.id ? ' museum-timeline__stop--active' : '')}
+        aria-pressed={activeRoom === room.id} onClick={() => onSelect(room.id)}>
+        <span className="museum-timeline__dot">{room.period}</span><strong>{room.title}</strong>
+        <small>{room.items.length} exhibits</small>
+      </button>)}
+    </div>
+  </section>;
+}
+
+function AmbientSound() {
+  const [enabled, setEnabled] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const audio = useRef(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      const context = audio.current;
+      audio.current = null;
+      if (context && context.state !== 'closed') context.close().catch(() => {});
+    };
+  }, []);
+  const toggle = async () => {
+    if (audio.current) {
+      const context = audio.current;
+      audio.current = null;
+      setEnabled(false);
+      if (context.state !== 'closed') await context.close().catch(() => {});
+      return;
+    }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) { setUnavailable(true); return; }
+    let context;
+    try {
+      context = new AudioContextClass();
+      audio.current = context;
+      // A quiet synthesized projector-like ambience, activated only by the visitor.
+      const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+      const channel = buffer.getChannelData(0);
+      let previous = 0;
+      for (let i = 0; i < channel.length; i++) {
+        previous = (previous + .035 * (Math.random() * 2 - 1)) / 1.035;
+        channel[i] = previous * 3 * (.72 + .28 * Math.sin(2 * Math.PI * 18 * i / context.sampleRate));
+      }
+      const noise = context.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+      const filter = context.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 650;
+      const gain = context.createGain();
+      gain.gain.value = .12;
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(context.destination);
+      noise.start();
+      await context.resume();
+      if (mounted.current && audio.current === context) setEnabled(true);
+    } catch {
+      if (audio.current === context) audio.current = null;
+      if (context && context.state !== 'closed') context.close().catch(() => {});
+      if (mounted.current) { setEnabled(false); setUnavailable(true); }
+    }
+  };
+  return <button type="button" className={'museum-sound' + (enabled ? ' museum-sound--on' : '')}
+    aria-pressed={enabled} disabled={unavailable} onClick={toggle}>
+    <span aria-hidden="true">{enabled ? '♪' : '♫'}</span>{unavailable ? 'Sound unavailable' : enabled ? 'Sound on' : 'Sound off'}
+  </button>;
+}
+
+function ExhibitModal({ item, onClose }) {
+  return <div className="museum-modal museum-modal--detailed">
+    <button type="button" className="btn btn--sm museum-modal__close" onClick={onClose} aria-label="Close exhibit">Close ×</button>
+    <Frame key={item.title} item={item} large />
+    <div className="museum-card__body museum-modal__body">
+      <span className="museum-kicker">{item.roomTitle || 'Cinema archive'}</span>
+      <h2>{item.title}</h2>
+      <div className="museum-modal__facts">
+        <span><b>Year</b>{item.year}</span><span><b>Region</b>{item.region}</span><span><b>Origin</b>{item.country}</span>
+      </div>
+      <p>{item.description}</p>
+      <div className="museum-trivia"><span className="museum-kicker">Cinema trivia</span><p>{triviaFor(item)}</p></div>
+      <Credit image={item.image} />
+      <a className="museum-source" href={item.source} {...external}>Explore the source ↗</a>
+    </div>
+  </div>;
+}
+
 export default function CinemaGallery() {
   const [region, setRegion] = useState('All cinema');
   const [query, setQuery] = useState('');
@@ -92,7 +190,7 @@ export default function CinemaGallery() {
   const [selected, setSelected] = useState(null);
   const count = rooms.reduce((n, room) => n + room.items.length, 0);
   const visible = rooms.filter((room) => era === 'all' || room.id === era).map((room) => ({ ...room, items: room.items.filter((item) => (region === 'All cinema' || item.region === region) && [item.year, item.title, item.country, item.description, room.title].join(' ').toLowerCase().includes(query.trim().toLowerCase())) })).filter((room) => room.items.length);
-  const openRoom = (id) => { setEra(id); requestAnimationFrame(() => document.querySelector(`#room-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+  const openRoom = (id) => { setQuery(''); setRegion('All cinema'); setEra(id); requestAnimationFrame(() => document.getElementById('room-' + id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })); };
   const selectedWithRoom = selected && { ...selected, roomTitle: rooms.find((room) => room.items.some((item) => item.title === selected.title))?.title };
 
   return <div className="page-top museum">

@@ -1,25 +1,32 @@
 /* ==========================================================================
-   Universal Cinema Factory — premium palette
-   Obsidian black, rich metallic gold, warm ivory, with a midnight-blue depth glow.
-   One metal (gold) carries every accent; everything else stays quiet.
+   Universal Cinema Factory — editorial cinema theme
+   Researched against A24 (black + off-white only), MUBI (alternating black and
+   white canvases, one brand colour, films supply the colour) and Criterion
+   (cream with a single red accent). Rules:
+   - Two canvases: ink black and warm ivory, alternating section by section.
+   - One accent: the red of the UCF logo, used sparingly for actions and state.
+   - No glows, no decorative gradients; colour comes from posters and video.
    ========================================================================== */
 :root {
-  --velvet: #0b0b0d;
-  --velvet-deep: #060607;
-  --velvet-up: #151518;
-  --curtain: #6b5114;
-  --light: #f3eee6;
-  --light-dim: rgba(243, 238, 230, 0.64);
-  --light-faint: rgba(243, 238, 230, 0.11);
-  --bulb: #e6b93d;
-  --bulb-hot: #ffd970;
-  --gold: linear-gradient(120deg, #fff1b8 0%, #f5c84c 24%, #d4a017 48%, #b8860b 66%, #ffe08a 86%, #e6b93d 100%);
-  --midnight: #0d1220;
-  --stub: #f3ecdf;
-  --stub-ink: #17140f;
+  --velvet: #0a0a0a;
+  --velvet-deep: #000000;
+  --velvet-up: #141414;
+  --curtain: #2a2a2a;
+  --light: #f2eee6;
+  --light-dim: rgba(242, 238, 230, 0.62);
+  --light-faint: rgba(242, 238, 230, 0.14);
+  --accent: #d7261e;
+  --accent-hi: #ec3a2f;
+  --bulb: #d7261e;
+  --bulb-hot: #ec3a2f;
+  --gold: linear-gradient(#d7261e, #d7261e);
+  --ivory: #f2eee6;
+  --ink: #0a0a0a;
+  --stub: #f2eee6;
+  --stub-ink: #0a0a0a;
   --black: #000;
-  --ok: #3dd68c;
-  --err: #ff8a7a;
+  --ok: #2f9e5b;
+  --err: #ff7a6e;
 
   --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --body: 'Familjen Grotesk', system-ui, sans-serif;
@@ -45,10 +52,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
   margin: 0;
-  background:
-    radial-gradient(1200px 700px at 85% -10%, rgba(230, 185, 61, 0.09), transparent 65%),
-    radial-gradient(900px 650px at -10% 35%, rgba(70, 90, 150, 0.1), transparent 60%),
-    var(--velvet);
+  background: var(--velvet);
   color: var(--light);
   font-family: var(--body);
   font-size: var(--t-base);
@@ -559,96 +563,147 @@ tr:last-child td { border-bottom: 0; }
 .code-pill { font-family: var(--display); font-size: 1.25rem; letter-spacing: 0.12em; }
 
 /* ==========================================================================
-   Premium palette overrides
+   Editorial theme rules
    ========================================================================== */
-body::after { opacity: 0.045; }
+body { background: var(--velvet); }
+body::after { opacity: 0.035; }
+::selection { background: var(--accent); color: #fff; }
+
+/* Two canvases. Components read these variables, so a whole section flips at once. */
+.section.tone-ivory {
+  --light: #0a0a0a; --light-dim: rgba(10, 10, 10, 0.62); --light-faint: rgba(10, 10, 10, 0.14);
+  --velvet: #f2eee6; --velvet-deep: #e9e3d8; --velvet-up: #e4ddd0;
+  background: #f2eee6; color: #0a0a0a;
+}
+/* Dark islands that sit inside an ivory section */
+.ratecard, .tone-ivory .ticket {
+  --light: #f2eee6; --light-dim: rgba(242, 238, 230, 0.62); --light-faint: rgba(242, 238, 230, 0.14);
+  --velvet: #0a0a0a; color: var(--light);
+}
+
+/* No gradient text, no glow: plain colour */
 .gold-text, .hero__title .line:nth-child(2) > span, .steps li::before, .timeline time, .ratecard__price,
 .stub--on b, .episode b, .unlock__price, .hero__qnum {
-  background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent;
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none; text-shadow: none;
 }
-.steps li::before, .timeline time { justify-self: start; }
-.hero__title .line:nth-child(2) { color: var(--bulb); }
+.steps li::before, .timeline time, .episode b, .hero__qnum { color: var(--accent); }
+.ratecard__price, .unlock__price { color: var(--light); }
+.stub--on b { color: inherit; }
+/* Hero: the middle word is cut out of the screen, not painted */
+.hero__title .line:nth-child(2) { color: var(--light); filter: none; }
+.hero__title .line:nth-child(2) > span { color: transparent; -webkit-text-stroke: 2px var(--light); }
+@media (max-width: 700px) { .hero__title .line:nth-child(2) > span { -webkit-text-stroke-width: 1.5px; } }
 
-.btn:hover { border-color: rgba(230, 185, 61, 0.6); }
-.btn--bulb {
-  background: var(--gold); background-size: 170% 100%; color: #14110c; border-color: transparent;
-  box-shadow: 0 10px 30px -12px rgba(230, 185, 61, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  transition: background-position 0.6s var(--ease), box-shadow 0.3s var(--ease), transform 0.25s var(--ease);
-}
-.btn--bulb:hover { background-position: 100% 0; border-color: transparent; box-shadow: 0 14px 40px -10px rgba(230, 185, 61, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+/* Shape: square, editorial */
+.btn, .chip, .tab, .hero__switcher, .hero__tab, .hero__ctrl, .hero__qitem, .title-card__price, .paysheet__methods span,
+.demo-pill, .code-input, .toast, .field input, .field select, .field textarea, .btn--whatsapp { border-radius: 2px; }
+.unlock, .book-card, .booking, .stat, .editor, .paysheet, .empty, .table-wrap, .ratecard, .qr-card { border-radius: 4px; }
+.ticket__main, .ticket__stubs { border-radius: 4px; }
+.poster, .screen-btn, .still, .player, .locked { border-radius: 2px; }
+
+/* Buttons */
+.btn { border-color: var(--light-faint); letter-spacing: 0.02em; }
+.btn:hover { border-color: var(--light); }
+.btn--bulb, .btn--bulb:hover { box-shadow: none; background-size: auto; }
+.btn--bulb { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn--bulb:hover { background: var(--accent-hi); border-color: var(--accent-hi); }
 .btn--light { background: var(--light); color: var(--velvet); border-color: var(--light); }
+.btn--light:hover { background: transparent; color: var(--light); }
+.play-ring { background: var(--accent); color: #fff; }
 
-.nav--solid { background: rgba(8, 8, 10, 0.82); box-shadow: 0 1px 0 rgba(230, 185, 61, 0.14); }
-.nav__links a.active { background: rgba(230, 185, 61, 0.12); color: var(--bulb-hot); }
+/* Navigation */
+.nav--solid { background: rgba(10, 10, 10, 0.92); box-shadow: 0 1px 0 rgba(242, 238, 230, 0.1); }
+.nav__links a.active { background: none; color: #f2eee6; border-radius: 0; box-shadow: inset 0 -2px 0 var(--accent); }
 
-.chip { background: rgba(10, 10, 12, 0.55); border: 1px solid var(--light-faint); }
-.chip i { background: var(--bulb); box-shadow: 0 0 10px rgba(230, 185, 61, 0.8); }
-.chip--shooting i { background: #e5484d; box-shadow: 0 0 10px #e5484d; }
-.chip--release_confirmed i, .chip--released i { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+/* Status */
+.chip { background: rgba(10, 10, 10, 0.62); border: 1px solid rgba(242, 238, 230, 0.16); color: #f2eee6; }
+.chip i { background: #f2eee6; box-shadow: none; }
+.chip--shooting i { background: var(--accent); box-shadow: 0 0 0 3px rgba(215, 38, 30, 0.28); }
 
-.leader { background: radial-gradient(45% 45% at 50% 45%, rgba(230, 185, 61, 0.08), transparent 70%), #050506; }
-
-.hero__fallback {
-  background: radial-gradient(ellipse at 72% 24%, rgba(230, 185, 61, 0.24) 0, transparent 46%),
-    radial-gradient(ellipse at 18% 86%, rgba(70, 90, 150, 0.3) 0, transparent 48%), #070709;
-}
+/* Opening countdown and hero */
+.leader { background: #000; }
+.hero__fallback { background: radial-gradient(ellipse at 70% 30%, #222 0, transparent 55%), #050505; }
 .hero__shade {
-  background: linear-gradient(180deg, rgba(6, 6, 7, 0.12) 0%, rgba(6, 6, 7, 0.05) 40%, rgba(11, 11, 13, 0.96) 100%),
-    linear-gradient(90deg, rgba(6, 6, 7, 0.78) 0%, transparent 60%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.05) 40%, rgba(10, 10, 10, 0.95) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.75) 0%, transparent 60%);
 }
-.hero__switcher, .hero__ctrl { background: rgba(8, 8, 10, 0.62); }
-.hero__tab--active { background: rgba(230, 185, 61, 0.14); }
-.hero__qitem--active { background: rgba(21, 21, 24, 0.9); }
+.hero__switcher, .hero__ctrl { background: rgba(10, 10, 10, 0.72); }
+.hero__tab--active { background: #f2eee6; color: #0a0a0a; }
+.hero__tab-bar { background: var(--accent); }
+.hero__ctrl:hover { border-color: #f2eee6; color: #f2eee6; }
+.hero__qitem--active { border-color: var(--accent); background: rgba(20, 20, 20, 0.92); }
 
-.board { background: linear-gradient(90deg, #050506, #121216 50%, #050506); }
-.board__item b { color: var(--bulb-hot); text-shadow: 0 0 16px rgba(230, 185, 61, 0.45); }
+/* News ticker: an ivory strip, ink type, red separators */
+.board { background: #f2eee6; color: #0a0a0a; border-block: 0; border-image: none; padding: 0.95rem 0; }
+.board__item { font-size: clamp(1.25rem, 2.6vw, 1.9rem); }
+.board__item b { color: #0a0a0a; text-shadow: none; }
+.board__dot { width: 8px; height: 8px; background: var(--accent); box-shadow: none; }
 
-.prebook {
-  background: radial-gradient(55% 45% at 50% 62%, rgba(230, 185, 61, 0.1), transparent 70%),
-    linear-gradient(180deg, transparent 0%, var(--midnight) 50%, transparent 100%);
-}
-.section--stage {
-  background: radial-gradient(55% 55% at 88% 0%, rgba(230, 185, 61, 0.08), transparent 70%),
-    radial-gradient(45% 55% at 0% 100%, rgba(70, 90, 150, 0.14), transparent 70%), #08080a;
-}
+/* Sections */
+.prebook { background: var(--velvet); }
+.section--stage { background: #111; }
 
-.ticket__price { color: var(--stub-ink); }
-.ticket__price small { color: rgba(23, 20, 15, 0.75); }
-.stub { border-color: rgba(23, 20, 15, 0.22); color: rgba(23, 20, 15, 0.42); }
-.stub--on {
-  background: linear-gradient(150deg, #1d1d22 0%, #0b0b0d 100%); border-color: #0b0b0d; border-style: solid;
-  box-shadow: inset 0 0 0 1px rgba(230, 185, 61, 0.45), 0 6px 16px -8px rgba(0, 0, 0, 0.7); color: var(--light);
-}
+/* Pre-booking ticket: ivory paper on black pages, black ticket on ivory sections; lit stubs are red */
+.ticket { filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.35)); }
+.stub--on { background: var(--accent); border-color: var(--accent); border-style: solid; box-shadow: none; color: #fff; }
+.tone-ivory .ticket__main, .tone-ivory .ticket__stubs { background: #0a0a0a; }
+.tone-ivory .ticket__main::after { border-color: rgba(242, 238, 230, 0.22); }
+.tone-ivory .ticket__price { color: #f2eee6; }
+.tone-ivory .ticket__price small { color: rgba(242, 238, 230, 0.62); }
+.tone-ivory .stub:not(.stub--on) { border-color: rgba(242, 238, 230, 0.2); color: rgba(242, 238, 230, 0.4); }
 
-.ratecard { background: radial-gradient(80% 120% at 100% 0%, rgba(230, 185, 61, 0.08), transparent 60%), #09090b; }
-.ratecard__row { border-bottom-color: rgba(230, 185, 61, 0.14); }
-.ratecard__price { text-shadow: none; filter: drop-shadow(0 0 12px rgba(230, 185, 61, 0.3)); }
-.title-card__price { background: var(--gold); color: #14110c; }
-.title-card__price--owned { background: var(--light); color: var(--velvet); }
-.tab[aria-pressed='true'] { background: var(--gold); color: #14110c; border-color: transparent; }
-.still img { filter: grayscale(0.35) contrast(1.05) brightness(0.92); }
-.still:hover img { filter: grayscale(0) contrast(1.05) brightness(1); }
+/* UCF Play */
+.ratecard { background: #0a0a0a; border: 1px solid #1f1f1f; }
+.ratecard__row { border-bottom-color: rgba(242, 238, 230, 0.1); }
+.title-card__price { background: #f2eee6; color: #0a0a0a; }
+.title-card__price--owned { background: var(--accent); color: #fff; }
+.tab[aria-pressed='true'] { background: var(--light); color: var(--velvet); border-color: var(--light); }
 
-.cta-band { background: radial-gradient(60% 90% at 85% 0%, rgba(255, 241, 184, 0.55), transparent 60%), linear-gradient(135deg, #ffe08a 0%, #e6b93d 35%, #c9961c 70%, #a8780a 100%); color: var(--velvet); }
-.cta-band h2 { color: var(--velvet); }
-.cta-band .btn--bulb { background: var(--velvet); color: var(--bulb-hot); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.6); }
-.cta-band .btn--bulb:hover { background: #1c1c21; }
+/* Stills read as archive photographs until you point at them */
+.still img { filter: grayscale(1) contrast(1.05); }
+.still:hover img { filter: grayscale(0) contrast(1.02); }
 
-.footer { background: radial-gradient(60% 50% at 50% 0%, rgba(230, 185, 61, 0.06), transparent 70%), #050506; border-top: 1px solid rgba(230, 185, 61, 0.12); }
-.footer__cols a:hover { color: var(--bulb-hot); }
-.film-hero__bg::after { background: linear-gradient(0deg, var(--velvet) 5%, rgba(11, 11, 13, 0.55) 60%, rgba(11, 11, 13, 0.2)); }
+/* The one loud moment: a full red band */
+.cta-band { background: var(--accent); color: #fff; }
+.cta-band h2 { color: #fff; }
+.cta-band .btn--bulb { background: #0a0a0a; color: #fff; border-color: #0a0a0a; }
+.cta-band .btn--bulb:hover { background: #fff; color: #0a0a0a; border-color: #fff; }
 
-.book-card .btn--light { background: var(--velvet); color: var(--light); border-color: var(--velvet); }
-.book-card hr { border-top-color: rgba(23, 20, 15, 0.25); }
-.book-card small { color: rgba(23, 20, 15, 0.7); }
-.booking, .stat, .editor, .unlock { background: linear-gradient(160deg, #18181c, #0e0e11); border: 1px solid rgba(230, 185, 61, 0.16); }
-.progress span { background: var(--gold); box-shadow: 0 0 10px rgba(230, 185, 61, 0.45); }
-.stages li.done { border-color: rgba(230, 185, 61, 0.4); }
-.stages li.now { border-color: var(--bulb); color: var(--bulb-hot); }
-.episode[aria-current='true'] { background: rgba(230, 185, 61, 0.08); }
-.code-input { background: #060607; }
-.modal-scrim { background: rgba(4, 4, 5, 0.88); }
-.toast { border-left-color: var(--bulb); }
+.footer { background: #000; border-top: 1px solid rgba(242, 238, 230, 0.1); }
+.footer__cols a:hover { color: var(--accent); }
+.film-hero__bg::after { background: linear-gradient(0deg, var(--velvet) 5%, rgba(10, 10, 10, 0.55) 60%, rgba(10, 10, 10, 0.2)); }
+
+/* Panels and forms */
+.book-card .btn--light { background: #0a0a0a; color: #f2eee6; border-color: #0a0a0a; }
+.book-card .btn--light:hover { background: #2a2a2a; color: #f2eee6; }
+.book-card .btn--ghost { color: #0a0a0a; }
+.book-card hr { border-top-color: rgba(10, 10, 10, 0.22); }
+.book-card small { color: rgba(10, 10, 10, 0.62); }
+.booking, .stat, .editor, .unlock { background: #121212; border: 1px solid rgba(242, 238, 230, 0.12); }
+.progress span { background: var(--accent); box-shadow: none; }
+.stages li.done { border-color: #f2eee6; color: #f2eee6; }
+.stages li.now { border-color: var(--accent); color: #f2eee6; font-weight: 600; }
+.episode[aria-current='true'] { border-color: var(--accent); background: rgba(215, 38, 30, 0.08); }
+.unlock__steps li::marker, .howto li::marker { color: var(--accent); }
+.code-input { background: #0a0a0a; }
+.code-input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: #f2eee6; }
+.modal-scrim { background: rgba(0, 0, 0, 0.88); }
+.toast { border-left-color: var(--accent); }
 .toast--success { border-left-color: var(--ok); }
-.toast--error { border-left-color: #e5484d; }
-.code-fresh__item { background: #08080a; border-color: rgba(230, 185, 61, 0.5); }
+.toast--error { border-left-color: var(--accent); }
+.code-fresh__item { background: #0a0a0a; border-color: rgba(242, 238, 230, 0.2); }
+.code-fresh__item b { color: #f2eee6; }
+
+/* Cinema history gallery in the same two-canvas system */
+body .museum { background: var(--velvet); --museum-gold: var(--accent); }
+body .museum-hero__art { background: radial-gradient(ellipse at 80% 30%, #2a2a2a, #0a0a0a 75%); }
+body .museum-hero__art::after { background: linear-gradient(90deg, #0a0a0a 3%, rgba(10, 10, 10, 0.73) 48%, rgba(10, 10, 10, 0.13)), linear-gradient(0deg, #0a0a0a 0%, transparent 38%); }
+body .museum-search input, body .museum-search select { background: #121212; border-color: #2e2e2e; border-radius: 2px; }
+body .museum-room__head, body .museum-end { border-top-color: #262626; }
+body .museum-card, body .museum-modal { background: #121212; border-color: #262626; border-radius: 4px; }
+body .museum-frame { background: #1a1a1a; }
+body .museum-frame img { background: #111; }
+body .museum-frame__fallback { color: #f2eee6; background: repeating-linear-gradient(90deg, transparent 0 35px, rgba(242, 238, 230, 0.06) 36px 42px, transparent 43px 56px), radial-gradient(ellipse, #2a2a2a, #111 75%); border-block-color: #0a0a0a; }
+body .museum-craft a { background: #121212; border-color: #2a2a2a; }
+body .museum-modal__close { background: #0a0a0a; }
+body .museum-filters [aria-pressed="true"] { background: #f2eee6; color: #0a0a0a; border-color: #f2eee6; }

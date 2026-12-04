@@ -32,7 +32,7 @@ export default function Home() {
       <MarqueeBoard films={films} />
       {films.length > 0 && <InProduction films={films} />}
 
-      <section className="section prebook" aria-label="Pre-booking">
+      <section className="section prebook tone-ivory" aria-label="Pre-booking">
         <div className="wrap">
           <TicketExplainer pricing={pricing} />
           <R2VideoSection section="pre-book" positions={4} title="Pre-book previews" />
@@ -53,7 +53,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section--stage" aria-labelledby="play-h">
+      <section className="section section--stage tone-ivory" aria-labelledby="play-h">
         <div className="wrap play-layout">
           <div>
             <h2 id="play-h" style={{ marginBottom: '1.25rem' }}>UCF Play</h2>

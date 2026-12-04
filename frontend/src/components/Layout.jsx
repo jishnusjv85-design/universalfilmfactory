@@ -149,7 +149,7 @@ function Footer() {
         </div>
         <div className="footer__legal">
           <span>© {new Date().getFullYear()} Universal Cinema Factory. All rights reserved.</span>
-          <span>Payments secured by Razorpay</span>
+          <span>Pay by UPI on WhatsApp or Razorpay</span>
         </div>
       </div>
     </footer>

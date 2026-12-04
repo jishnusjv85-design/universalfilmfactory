@@ -4,6 +4,7 @@ import { api } from '../lib/api.js';
 import { Hero, InProduction, MarqueeBoard, PlayShelf, PromoFeature, RateCard, Still, TicketExplainer, Timeline } from '../components/sections.jsx';
 import { VideoModal } from '../components/ui.jsx';
 import { usePricing } from '../lib/usePricing.js';
+import { withLocalUnlocks } from '../lib/watchCodes.js';
 
 export default function Home() {
   const [films, setFilms] = useState([]);
@@ -16,7 +17,7 @@ export default function Home() {
   useEffect(() => {
     api.films().then(setFilms).catch(() => {});
     api.promos().then(setPromos).catch(() => {});
-    api.content().then(setTitles).catch(() => {});
+    api.content().then((list) => setTitles(withLocalUnlocks(list))).catch(() => {});
     api.gallery().then(setGallery).catch(() => {});
   }, []);
 
@@ -53,8 +54,8 @@ export default function Home() {
           <div>
             <h2 id="play-h" style={{ marginBottom: '1.25rem' }}>UCF Play</h2>
             <p className="muted" style={{ fontSize: 'var(--t-md)' }}>
-              Our short films, features and web series, streaming on this site. No monthly plan. Pay once for the title you want and it stays in
-              your library.
+              Our short films, features and web series, streaming on this site. Pay on WhatsApp, get a 6-digit watch code, and press play.
+              No account, no monthly plan.
             </p>
             <Link to="/play" className="btn btn--light" style={{ marginTop: '1rem' }}>Browse UCF Play</Link>
           </div>

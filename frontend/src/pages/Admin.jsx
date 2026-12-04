@@ -4,6 +4,8 @@ import { api } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
 import { STATUS, TYPE_LABEL, inr, longDate } from '../lib/format.js';
 import { Loading } from '../components/ui.jsx';
+import { usePricing } from '../lib/usePricing.js';
+import { tierName, whatsappLink } from '../lib/watchCodes.js';
 
 /* ---------- Field schemas for each editable collection ---------- */
 const FILM_FIELDS = [
@@ -210,6 +212,7 @@ function Overview() {
       <div className="stat"><b>{inr(rev('reservation') + rev('balance') + rev('full'))}</b><span>From pre-bookings</span></div>
       <div className="stat"><b>{inr(rev('content'))}</b><span>From UCF Play ({s.purchases} unlocks)</span></div>
       <div className="stat"><b>{s.users}</b><span>Registered accounts</span></div>
+      <div className="stat"><b>{s.codesUsed ?? 0}</b><span>Watch codes used ({s.codesUnused ?? 0} waiting)</span></div>
     </div>
   );
 }
@@ -275,7 +278,141 @@ function Redeem() {
   );
 }
 
-const TABS = ['Overview', 'Films', 'UCF Play', 'Gallery', 'Bookings', 'Admit tickets'];
+/* ---------- Watch codes: sold on WhatsApp, entered on the title page ---------- */
+function WatchCodes() {
+  const { toast } = useApp();
+  const pricing = usePricing();
+  const [rows, setRows] = useState(null);
+  const [status, setStatus] = useState('');
+  const [form, setForm] = useState({ tier: 'short', count: 1, customer: '', note: '' });
+  const [fresh, setFresh] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const load = () => api.admin.codes(status).then(setRows).catch((e) => toast(e.message, 'error'));
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [status]);
+
+  const price = (t) => inr(pricing.content[t]);
+  const message = (k) =>
+    `Your UCF Play watch code is ${k.code}. Open ${window.location.origin}/play, choose any ${tierName(k.tier)} (${price(k.tier)}), tap "I have a code" and enter it. One code unlocks one title.`;
+  const copy = async (text, what = 'Code') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(`${what} copied.`, 'success');
+    } catch {
+      toast('Copy is blocked in this browser. Select the code and copy it.', 'error');
+    }
+  };
+
+  const generate = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const made = await api.admin.createCodes({ ...form, count: Number(form.count) });
+      setFresh(made);
+      toast(made.length === 1 ? `Code ${made[0].code} created.` : `${made.length} codes created.`, 'success');
+      setForm({ ...form, customer: '', note: '', count: 1 });
+      load();
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async (k) => {
+    if (!window.confirm(`Delete unused code ${k.code}?`)) return;
+    try {
+      await api.admin.removeCode(k.id);
+      toast('Code deleted.');
+      load();
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  };
+
+  return (
+    <>
+      {!pricing.whatsapp && (
+        <p className="form-error" style={{ marginBottom: '1.5rem' }}>
+          No WhatsApp number is set, so the "Pay on WhatsApp" button opens WhatsApp without a contact. Set WHATSAPP_NUMBER in the backend .env (or VITE_WHATSAPP_NUMBER in demo mode).
+        </p>
+      )}
+      <form className="editor form" onSubmit={generate} style={{ marginTop: 0 }}>
+        <h3>Create a watch code</h3>
+        <p className="muted" style={{ margin: 0 }}>When a customer has paid on WhatsApp, create a code for the price they paid and send it to them.</p>
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="c-tier">Price</label>
+            <select id="c-tier" value={form.tier} onChange={set('tier')}>
+              <option value="short">Short film, {price('short')}</option>
+              <option value="film">Feature film, {price('film')}</option>
+              <option value="series">Web series, {price('series')}</option>
+            </select>
+          </div>
+          <div className="field"><label htmlFor="c-cust">Customer WhatsApp number</label><input id="c-cust" inputMode="tel" value={form.customer} onChange={set('customer')} placeholder="98765 43210" /></div>
+          <div className="field"><label htmlFor="c-note">Note (optional)</label><input id="c-note" value={form.note} onChange={set('note')} placeholder="Paid by UPI, ref 4821" /></div>
+          <div className="field"><label htmlFor="c-count">How many codes</label><input id="c-count" type="number" min="1" max="50" value={form.count} onChange={set('count')} /></div>
+        </div>
+        <div className="row-actions"><button className="btn btn--bulb" disabled={busy}>{busy ? 'Creating…' : 'Create code'}</button></div>
+      </form>
+
+      {fresh.length > 0 && (
+        <div className="code-fresh" aria-live="polite">
+          {fresh.map((k) => (
+            <div key={k.id} className="code-fresh__item">
+              <div>
+                <b>{k.code}</b>
+                <div className="muted" style={{ fontSize: 'var(--t-sm)', marginTop: '0.35rem' }}>Any {tierName(k.tier)}, {price(k.tier)}{k.customer ? `, for ${k.customer}` : ''}</div>
+              </div>
+              <div className="row-actions">
+                <button className="btn btn--sm" onClick={() => copy(k.code)}>Copy code</button>
+                <a className="btn btn--sm btn--whatsapp" href={whatsappLink(k.customer, message(k))} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="tabs" role="group" aria-label="Filter codes">
+        {[['', 'All codes'], ['unused', 'Not used yet'], ['used', 'Used']].map(([v, l]) => (
+          <button key={v} className="tab" aria-pressed={status === v} onClick={() => setStatus(v)}>{l}</button>
+        ))}
+      </div>
+      {!rows ? <Loading /> : rows.length === 0 ? (
+        <div className="empty"><p>No codes here yet. Create one above after a customer pays.</p></div>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Code</th><th>Price</th><th>Status</th><th>Customer</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody>
+              {rows.map((k) => (
+                <tr key={k.id}>
+                  <td><span className="code-pill">{k.code}</span></td>
+                  <td>{TYPE_LABEL[k.tier]}, {price(k.tier)}</td>
+                  <td>{k.status === 'used' ? <>Used on <strong>{k.content?.title || 'a title'}</strong><br /><span className="muted">{k.usedAt && new Date(k.usedAt).toLocaleString('en-IN')}</span></> : 'Not used yet'}</td>
+                  <td>{k.customer || <span className="muted">Not recorded</span>}{k.note && <><br /><span className="muted">{k.note}</span></>}</td>
+                  <td>{new Date(k.createdAt).toLocaleDateString('en-IN')}</td>
+                  <td>
+                    <div className="row-actions">
+                      <button className="btn btn--sm" onClick={() => copy(k.code)}>Copy</button>
+                      {k.status === 'unused' && (
+                        <>
+                          <a className="btn btn--sm" href={whatsappLink(k.customer, message(k))} target="_blank" rel="noopener noreferrer">Send</a>
+                          <button className="btn btn--sm btn--ghost" onClick={() => remove(k)}>Delete</button>
+                        </>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
+
+const TABS = ['Overview', 'Watch codes', 'Films', 'UCF Play', 'Gallery', 'Bookings', 'Admit tickets'];
 
 export default function AdminPage() {
   const { user, ready } = useApp();
@@ -305,6 +442,7 @@ export default function AdminPage() {
           <Collection entity="gallery" label="Photo" fields={GALLERY_FIELDS}
             columns={[[(r) => <strong>{r.title}</strong>, 'Title'], [(r) => r.year, 'Year'], [(r) => r.category, 'Category']]} />
         )}
+        {tab === 'Watch codes' && <WatchCodes />}
         {tab === 'Bookings' && <Bookings />}
         {tab === 'Admit tickets' && <Redeem />}
       </div>

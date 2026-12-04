@@ -13,12 +13,13 @@ const TOKEN_KEY = 'ucf-token';
 export const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
 export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
 
-async function http(method, path, body) {
+async function http(method, path, body, extraHeaders = {}) {
   const res = await fetch(`${API_URL}/api${path}`, {
     method,
     headers: {
       'Content-Type': 'application/json',
       ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+      ...extraHeaders,
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -38,7 +39,8 @@ const liveApi = {
   promos: () => http('GET', '/promos'),
   content: (type) => http('GET', `/content${type ? `?type=${type}` : ''}`),
   contentItem: (slug) => http('GET', `/content/${slug}`),
-  stream: (slug) => http('GET', `/content/${slug}/stream`),
+  stream: (slug, code) => http('GET', `/content/${slug}/stream`, null, code ? { 'X-Watch-Code': code } : {}),
+  redeem: (slug, code) => http('POST', `/content/${slug}/redeem`, { code }),
   gallery: () => http('GET', '/gallery'),
 
   register: (body) => http('POST', '/auth/register', body),
@@ -61,6 +63,9 @@ const liveApi = {
     confirmRelease: (id, releaseDate) => http('POST', `/admin/films/${id}/confirm-release`, { releaseDate }),
     bookings: () => http('GET', '/admin/bookings'),
     redeem: (code, theatre) => http('POST', '/admin/tickets/redeem', { code, theatre }),
+    codes: (status) => http('GET', `/admin/codes${status ? `?status=${status}` : ''}`),
+    createCodes: (body) => http('POST', '/admin/codes', body),
+    removeCode: (id) => http('DELETE', `/admin/codes/${id}`),
   },
 };
 

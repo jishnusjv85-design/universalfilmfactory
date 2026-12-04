@@ -19,7 +19,7 @@ export default function GalleryPage() {
         <div className="wrap legacy-grid">
           <div>
             <h1 className="page-title">Our legacy</h1>
-            <p className="muted" style={{ fontSize: 'var(--t-md)' }}>Sets, premieres, award nights and the people who made them, since our first day in Kozhikode.</p>
+            <p className="muted" style={{ fontSize: 'var(--t-md)' }}>Sets, premieres, award nights and the people who made them, since our first day in Kerala.</p>
           </div>
           <Timeline />
         </div>

@@ -125,7 +125,7 @@ function Footer() {
       <div className="wrap">
         <div className="footer__brand">
           <Logo className="footer__logo" size="lg" />
-          <p className="muted">Films made in Kozhikode for every screen.</p>
+          <p className="muted">Films made in Kerala for every screen.</p>
         </div>
         <div className="footer__cols">
           <div>
@@ -143,8 +143,8 @@ function Footer() {
           <div>
             <h4>Studio</h4>
             <a href="mailto:hello@universalcinemafactory.com">hello@universalcinemafactory.com</a>
-            <a href="tel:+910000000000">+91 00000 00000</a>
-            <span className="muted">Kozhikode, Kerala</span>
+            <a href="https://wa.me/918075005115" target="_blank" rel="noopener noreferrer">WhatsApp +91 80750 05115</a>
+            <span className="muted">Kerala</span>
           </div>
         </div>
         <div className="footer__legal">

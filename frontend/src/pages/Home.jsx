@@ -25,7 +25,7 @@ export default function Home() {
 
   return (
     <>
-      <Hero film={featured} />
+      <Hero film={featured} films={films} promos={promos} onPlayPromo={setVideo} paused={!!video} />
       <MarqueeBoard films={films} />
       {films.length > 0 && <InProduction films={films} />}
 

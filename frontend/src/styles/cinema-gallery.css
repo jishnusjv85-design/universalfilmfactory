@@ -93,3 +93,7 @@
 .museum-sound span { font-size: .72rem; }
 .museum-sound--on { background: var(--bulb); color: var(--velvet-deep); box-shadow: 0 0 20px rgba(255,181,71,.3); }
 @media (max-width: 700px) { .museum-hero__tools { grid-template-columns: 1fr 1fr; } .museum-hero__tools label:first-child { grid-column: 1 / -1; } .museum-sound { justify-content: center; } }
+
+.museum-frame__fallback { gap: .45rem; justify-items: center; }
+.museum-frame__fallback svg { max-width: 55%; height: auto; opacity: .8; }
+.museum-frame__fallback small { max-width: 90%; }

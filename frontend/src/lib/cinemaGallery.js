@@ -1,5 +1,6 @@
 // UCF cinema museum: curated editorial milestones; linked imagery is credited per exhibit.
-// Only openly licensed / public domain archive media are embedded. Other stills remain source links.
+// Each exhibit has a specific archival visual; modern titles may use labelled related photographs.
+// Commons file records remain the authority for rights and attribution.
 const commons = (file, hash, credit, license = 'Public domain', description = 'Archival image') => ({
   src: 'https://upload.wikimedia.org/wikipedia/commons/' + hash + '/' + encodeURIComponent(file.replaceAll(' ', '_')),
   page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_')),
@@ -18,9 +19,281 @@ export const media = {
   light: commons('Cast and Crew at All We Imagine As Light Press Conference at 2024 Cannes Film Festival 5.jpg','2/27','John Sears / WikiPortraits','CC BY-SA 4.0','Cannes press conference, 2024'),
   virtual: commons('PLAZAMEDIA Production Still FCB 125 Jahre.jpg','5/50','Mikel Saundra','CC BY-SA 4.0','LED volume virtual production, 2025')
 };
+const archiveFiles = {
+  "Roundhay Garden Scene": {
+    "file": "LouisLePrinceFirstFilmEver RoundhayGardenScene.jpg",
+    "hash": "6/65",
+    "credit": "Louis Le Prince",
+    "license": "Public domain",
+    "description": "Surviving 1888 film frame"
+  },
+  "Cinema arrives in Bombay": {
+    "file": "Watson's Hotel, Bombay.jpg",
+    "hash": "3/32",
+    "credit": "Historical photograph; see archive record",
+    "license": "Public domain",
+    "description": "Historic Watson’s Hotel, Bombay"
+  },
+  "Alice Guy-Blaché": {
+    "file": "Alice Guy.jpg",
+    "hash": "d/d4",
+    "credit": "Gaumont collection",
+    "license": "Public domain",
+    "description": "Portrait of Alice Guy, 1896"
+  },
+  "The Story of the Kelly Gang": {
+    "file": "The Story of the Kelly Gang 1906.jpg",
+    "hash": "4/4f",
+    "credit": "Original production; see archive record",
+    "license": "Public domain",
+    "description": "1906 film image"
+  },
+  "Keechaka Vadham": {
+    "file": "R. Nataraja Mudaliar.jpg",
+    "hash": "8/8a",
+    "credit": "Unknown photographer / Madras Mail",
+    "license": "Public domain (India)",
+    "description": "Director R. Nataraja Mudaliar, archival portrait published in 1936; the film is lost"
+  },
+  "Battleship Potemkin": {
+    "file": "Soldati potemkin.jpg",
+    "hash": "f/fa",
+    "credit": "Original film production",
+    "license": "Public domain",
+    "description": "Frame from the 1925 film"
+  },
+  "The Jazz Singer": {
+    "file": "The Jazz Singer 1927 Poster.jpg",
+    "hash": "d/d2",
+    "credit": "Warner Bros.",
+    "license": "Public domain (US)",
+    "description": "Original 1927 film poster"
+  },
+  "Regional voices": {
+    "file": "Kalidas 1931 still.jpg",
+    "hash": "0/03",
+    "credit": "Original film production",
+    "license": "Public domain (India)",
+    "description": "Still from Kalidas (1931)"
+  },
+  "Kisan Kanya": {
+    "file": "Kisan Kanya poster.jpg",
+    "hash": "3/39",
+    "credit": "Original film production",
+    "license": "Public domain (India)",
+    "description": "1937 film poster"
+  },
+  "Snow White and the Seven Dwarfs": {
+    "file": "Snow white 1937 trailer screenshot.jpg",
+    "hash": "b/b0",
+    "credit": "Walt Disney Productions",
+    "license": "See archive license",
+    "description": "Promotional trailer frame"
+  },
+  "The Wizard of Oz": {
+    "file": "Judy Garland in The Wizard of Oz trailer.jpg",
+    "hash": "6/61",
+    "credit": "MGM",
+    "license": "Public domain (US)",
+    "description": "Judy Garland in the promotional trailer"
+  },
+  "Citizen Kane": {
+    "file": "CitizenKaneTrailer.jpg",
+    "hash": "5/5a",
+    "credit": "RKO Radio Pictures",
+    "license": "Public domain (US)",
+    "description": "Original trailer title frame"
+  },
+  "Chandralekha": {
+    "file": "Chandralekha 1948 ad.jpg",
+    "hash": "5/50",
+    "credit": "Gemini Studios",
+    "license": "Public domain (India)",
+    "description": "Original 1948 film advertisement"
+  },
+  "Bicycle Thieves": {
+    "file": "Bicycle-thieves-rain.jpg",
+    "hash": "b/b3",
+    "credit": "Original film production",
+    "license": "See archive license",
+    "description": "Scene from Bicycle Thieves"
+  },
+  "Seven Samurai": {
+    "file": "Akirakurosawa-onthesetof7samurai-1953-page88.jpg",
+    "hash": "4/48",
+    "credit": "Eiga no tomo magazine",
+    "license": "Public domain",
+    "description": "Akira Kurosawa on the set of Seven Samurai, 1953"
+  },
+  "Pather Panchali": {
+    "file": "Publicity still from Pather Panchali.jpg",
+    "hash": "1/15",
+    "credit": "Original film production",
+    "license": "Public domain",
+    "description": "Original publicity still"
+  },
+  "Mayabazar": {
+    "file": "Mayabazar film poster.jpeg",
+    "hash": "0/03",
+    "credit": "Vijaya Vauhini Studios",
+    "license": "Public domain (India)",
+    "description": "1957 film poster"
+  },
+  "Mother India": {
+    "file": "Nargis 1945.jpg",
+    "hash": "d/d0",
+    "credit": "Unknown photographer",
+    "license": "Public domain (India)",
+    "description": "Archival portrait of lead actress Nargis, 1945"
+  },
+  "Pyaasa": {
+    "file": "Gurudutt - legendary film personality of India, pencil sketch.jpg",
+    "hash": "f/f8",
+    "credit": "PVRMurty1944",
+    "license": "CC0 1.0",
+    "description": "Pencil portrait of director and lead actor Guru Dutt"
+  },
+  "The French New Wave": {
+    "file": "François truffaut.jpg",
+    "hash": "f/fb",
+    "credit": "Dutch National Archives; see file",
+    "license": "CC0 1.0",
+    "description": "François Truffaut, 1967"
+  },
+  "Mughal-e-Azam": {
+    "file": "MEA wikipedia.jpg",
+    "hash": "f/f8",
+    "credit": "Deepesh Salgia",
+    "license": "CC BY-SA 4.0",
+    "description": "2018 Mughal-e-Azam poster image"
+  },
+  "New Latin American Cinema": {
+    "file": "Glauber Rocha, 1967.png",
+    "hash": "c/c6",
+    "credit": "See archival creator record",
+    "license": "See archive license",
+    "description": "Brazilian filmmaker Glauber Rocha, 1967"
+  },
+  "Black Girl": {
+    "file": "Ousmane Sembene.jpg",
+    "hash": "5/5b",
+    "credit": "Laurent Mongis",
+    "license": "CC BY-SA 4.0",
+    "description": "Portrait of director Ousmane Sembène"
+  },
+  "Indian parallel cinema": {
+    "file": "Adoor Gopalakrishnan 1.jpg",
+    "hash": "a/ae",
+    "credit": "Vicharam",
+    "license": "CC BY-SA 3.0",
+    "description": "Portrait of Malayalam filmmaker Adoor Gopalakrishnan"
+  },
+  "Sholay": {
+    "file": "Ramesh Sippy.jpg",
+    "hash": "5/5c",
+    "credit": "Bollywood Hungama",
+    "license": "CC BY 3.0",
+    "description": "Director Ramesh Sippy"
+  },
+  "Jaws": {
+    "file": "Steven Spielberg in 1990.jpg",
+    "hash": "6/6c",
+    "credit": "See archive creator record",
+    "license": "See archive license",
+    "description": "Director Steven Spielberg in 1990"
+  },
+  "Star Wars": {
+    "file": "George Lucas.jpg",
+    "hash": "7/7f",
+    "credit": "Joi Ito",
+    "license": "CC BY 2.0",
+    "description": "Creator and director George Lucas, 2007"
+  },
+  "16 Vayathinile": {
+    "file": "Art Director M.Prabakaran with Director Bharathiraja.jpg",
+    "hash": "1/13",
+    "credit": "Artdirectorprabakaran",
+    "license": "CC BY-SA 4.0",
+    "description": "Director Bharathiraja with art director M. Prabakaran"
+  },
+  "Sankarabharanam": {
+    "file": "Vishwanath at National Film Awards Function 2017.jpg",
+    "hash": "0/01",
+    "credit": "See archival creator record",
+    "license": "See archive license",
+    "description": "Director K. Viswanath at the National Film Awards, 2017"
+  },
+  "Nayakan": {
+    "file": "Mani Ratnam at the Oh Kadhal Kanmani aka OK Kanmani Audio Success Meet.jpg",
+    "hash": "a/a8",
+    "credit": "Sriram Narasimhan",
+    "license": "CC BY-SA 3.0",
+    "description": "Director Mani Ratnam in 2015"
+  },
+  "Akira and Spirited Away": {
+    "file": "Hayao Miyazaki (24685943181).jpg",
+    "hash": "8/84",
+    "credit": "See archive creator record",
+    "license": "CC BY 2.0",
+    "description": "Spirited Away director Hayao Miyazaki"
+  },
+  "Jurassic Park": {
+    "file": "Steven Spielberg - GianAngelo Pistoia 1 (cropped).jpg",
+    "hash": "5/50",
+    "credit": "GianAngelo Pistoia",
+    "license": "CC BY-SA 3.0",
+    "description": "Director Steven Spielberg, September 1993"
+  },
+  "Toy Story": {
+    "file": "JohnLasseterOct2011.jpg",
+    "hash": "b/b0",
+    "credit": "See archive creator record",
+    "license": "CC BY 2.0",
+    "description": "Toy Story director John Lasseter at Austin Film Festival, 2011"
+  },
+  "Digital cinema": {
+    "file": "Redonecamera.JPG",
+    "hash": "0/07",
+    "credit": "Non-dropframe",
+    "license": "CC BY 3.0",
+    "description": "RED ONE digital cinema camera, 2008"
+  },
+  "Avatar": {
+    "file": "JamesCameronCCJuly09.jpg",
+    "hash": "8/86",
+    "credit": "See archive creator record",
+    "license": "See archive license",
+    "description": "James Cameron presenting Avatar at Comic-Con, 2009"
+  },
+  "Enthiran": {
+    "file": "Enthiran sequel 2.0 set photo.jpg",
+    "hash": "8/86",
+    "credit": "Bollywood Hungama",
+    "license": "CC BY 3.0",
+    "description": "Cast and crew on the set of Enthiran’s sequel 2.0, 2015"
+  },
+  "RRR": {
+    "file": "S. S. Rajamouli at RRR promotions.jpg",
+    "hash": "d/d5",
+    "credit": "Bollywood Hungama",
+    "license": "CC BY 3.0",
+    "description": "Director S. S. Rajamouli at RRR promotions"
+  },
+  "Preserving the future": {
+    "file": "Film vault.jpg",
+    "hash": "0/09",
+    "credit": "JoyArchives",
+    "license": "CC BY 4.0",
+    "description": "Film reels stored in an archival vault; illustrative archive photograph"
+  }
+};
+const archiveImage = title => {
+  const a = archiveFiles[title];
+  return a ? { ...commons(a.file,a.hash,a.credit,a.license,a.description), file: a.file } : null;
+};
 const wiki = title => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(title.replaceAll(' ', '_'));
 const exhibit = (year,title,region,country,description,topic,image=null,source=null) => ({
-  year,title,region,country,description,image,source:source || wiki(topic)
+  year,title,region,country,description,image: image || archiveImage(title),source:source || wiki(topic)
 });
 export const rooms = [
   {id:'motion', title:'The birth of motion', period:'1878–1906', intro:'Before the feature film, a series of photographs became an illusion of life.', items:[

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Modal } from '../components/ui.jsx';
 import { rooms, media, craft } from '../lib/cinemaGallery.js';
@@ -6,7 +6,12 @@ import '../styles/cinema-gallery.css';
 
 const regions = ['All cinema', 'World', 'India', 'Technology'];
 const external = { target: '_blank', rel: 'noopener noreferrer' };
-const licenseUrl = (license) => license === 'CC BY 4.0' ? 'https://creativecommons.org/licenses/by/4.0/' : license === 'CC BY-SA 4.0' ? 'https://creativecommons.org/licenses/by-sa/4.0/' : 'https://creativecommons.org/publicdomain/mark/1.0/';
+const licenseUrl = (license) => {
+  const cc = /^CC (BY(?:-SA)?) ([0-9.]+)$/.exec(license || '');
+  if (cc) return 'https://creativecommons.org/licenses/' + cc[1].toLowerCase() + '/' + cc[2] + '/';
+  if (license === 'CC0 1.0') return 'https://creativecommons.org/publicdomain/zero/1.0/';
+  return null;
+};
 
 const TRIVIA = {
   'The Horse in Motion': 'Muybridge used a line of tripwires to trigger 12 cameras in sequence. The experiment settled a popular argument: for a brief instant, all four of a galloping horse’s hooves leave the ground.',
@@ -33,79 +38,53 @@ const TRIVIA = {
 const triviaFor = (item) => TRIVIA[item.title] || `${item.title} sits within the ${item.country} tradition of cinema. Its story is part of the larger shift described in this exhibition: new tools and local voices continually expanding what a film can be.`;
 const roomNumber = (room) => String(rooms.findIndex((entry) => entry.id === room.id) + 1).padStart(2, '0');
 
+// Fall back to the exact Commons filename if a CDN URL has moved; do not substitute
+// an unrelated photograph. A locally rendered film-camera emblem remains visible on failure.
 function Frame({ item, large = false }) {
-  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const file = item.image?.file || (item.image?.page || '').split('/File:')[1];
+  const retry = file && 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(decodeURIComponent(file).replaceAll(' ','_'));
+  const src = attempt === 0 ? item.image?.src : attempt === 1 ? retry : null;
   return <div className={'museum-frame' + (large ? ' museum-frame--large' : '')}>
-    <div className="museum-frame__fallback" aria-hidden="true"><span>{item.year}</span><small>UCF / CINEMA ARCHIVE</small></div>
-    {item.image && !failed && <img src={item.image.src} loading={large ? 'eager' : 'lazy'} decoding="async" fetchPriority={large ? 'high' : 'low'} alt={item.image.description + ' — ' + item.title} onError={() => setFailed(true)} />}
+    <div className="museum-frame__fallback" aria-hidden="true">
+      <svg viewBox="0 0 180 100" width="126" height="70" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="57" cy="29" r="23"/><circle cx="103" cy="29" r="23"/><circle cx="57" cy="29" r="6"/><circle cx="103" cy="29" r="6"/>
+        <rect x="29" y="52" width="104" height="40" rx="5"/><path d="m133 62 38-15v49l-38-15M43 64h29v15H43z"/>
+      </svg><small>{item.year} · CINEMA ARCHIVE</small>
+      {attempt > 1 && <small>Image unavailable — see source</small>}
+    </div>
+    {src && <img key={src} src={src} loading={large ? 'eager' : 'lazy'} decoding="async" alt={item.image.description + ' — ' + item.title} onError={() => setAttempt(n => n + 1)} />}
     <span className="museum-frame__tag">{item.region}</span>
   </div>;
 }
-
+const metaCache = new Map();
+function getCommonsMeta(image) {
+  if (!image?.file) return Promise.resolve(null);
+  if (!metaCache.has(image.file)) {
+    const params = new URLSearchParams({action:'query',titles:'File:'+image.file,prop:'imageinfo',iiprop:'extmetadata',format:'json',origin:'*'});
+    const request = fetch('https://commons.wikimedia.org/w/api.php?' + params).then(r=>r.ok?r.json():null).then(data=>{
+      const m = Object.values(data?.query?.pages || {})[0]?.imageinfo?.[0]?.extmetadata;
+      if (!m) return null;
+      const plain = value => new DOMParser().parseFromString(value || '', 'text/html').body.textContent.trim();
+      const url = m.LicenseUrl?.value;
+      return {credit:plain(m.Artist?.value),license:plain(m.LicenseShortName?.value),url:typeof url==='string' && /^https?:\/\//.test(url)?url:null};
+    }).catch(()=>null);
+    metaCache.set(image.file,request);
+  }
+  return metaCache.get(image.file);
+}
 function Credit({ image }) {
+  const [meta,setMeta] = useState(null);
+  useEffect(()=>{
+    let active=true;
+    setMeta(null);
+    if(image?.file) getCommonsMeta(image).then(m=>{if(active)setMeta(m);});
+    return ()=>{active=false;};
+  },[image]);
   if (!image) return null;
-  return <small className="museum-credit">{image.description} · <a href={image.page} {...external}>{image.credit}</a> · <a href={licenseUrl(image.license)} {...external}>{image.license}</a> · displayed unmodified</small>;
+  const license = meta?.license || image.license;
+  return <small className="museum-credit">{image.description} · <a href={image.page} {...external}>{meta?.credit || image.credit}</a> · <a href={meta?.url || licenseUrl(license) || image.page} {...external}>{license}</a> · <a href={image.page} {...external}>Source & rights</a></small>;
 }
-
-function AmbientSound() {
-  const [playing, setPlaying] = useState(false);
-  const audioRef = useState({ context: null, gain: null, oscillators: [] })[0];
-  const toggle = () => {
-    if (playing) {
-      audioRef.gain?.gain.exponentialRampToValueAtTime(0.0001, audioRef.context.currentTime + 0.8);
-      window.setTimeout(() => audioRef.context?.suspend(), 850);
-      setPlaying(false);
-      return;
-    }
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-    const context = audioRef.context || new AudioContext();
-    const gain = audioRef.gain || context.createGain();
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.025, context.currentTime + 1.8);
-    if (!audioRef.oscillators.length) {
-      [110, 164.81].forEach((frequency, index) => {
-        const oscillator = context.createOscillator();
-        oscillator.type = index ? 'sine' : 'triangle';
-        oscillator.frequency.value = frequency;
-        oscillator.detune.value = index ? -4 : 3;
-        oscillator.connect(gain);
-        oscillator.start();
-        audioRef.oscillators.push(oscillator);
-      });
-      gain.connect(context.destination);
-    }
-    audioRef.context = context;
-    audioRef.gain = gain;
-    context.resume();
-    setPlaying(true);
-  };
-  return <button className={'museum-sound' + (playing ? ' museum-sound--on' : '')} onClick={toggle} aria-pressed={playing}><span aria-hidden="true">{playing ? '◼' : '◉'}</span>{playing ? 'Ambient sound on' : 'Play ambient sound'}</button>;
-}
-
-function Timeline({ activeRoom, onSelect }) {
-  return <section className="museum-timeline" aria-label="Cinema history timeline">
-    <div className="museum-timeline__head"><div><span className="museum-kicker">02 / THE TIMELINE</span><h2>Move through<br />the decades.</h2></div><p>Choose an era to jump through the exhibition. Your position stays visible as you explore.</p></div>
-    <div className="museum-timeline__rail">{rooms.map((room, index) => <button key={room.id} className={'museum-timeline__stop' + (activeRoom === room.id ? ' museum-timeline__stop--active' : '')} onClick={() => onSelect(room.id)}><span className="museum-timeline__dot">{String(index + 1).padStart(2, '0')}</span><strong>{room.period}</strong><small>{room.title}</small></button>)}</div>
-  </section>;
-}
-
-function ExhibitModal({ item, onClose }) {
-  return <div className="museum-modal museum-modal--detailed">
-    <button className="btn btn--sm museum-modal__close" onClick={onClose}>Close ×</button>
-    <Frame key={item.title} item={item} large />
-    <div className="museum-card__body museum-modal__body">
-      <span className="museum-kicker">{item.year} · {item.country} · {item.region}</span>
-      <h2>{item.title}</h2>
-      <p>{item.description}</p>
-      <div className="museum-trivia"><span className="museum-kicker">Did you know?</span><p>{triviaFor(item)}</p></div>
-      <div className="museum-modal__facts"><span><b>Chapter</b>{item.roomTitle || 'Cinema history'}</span><span><b>Place</b>{item.country}</span><span><b>Period</b>{item.year}</span></div>
-      <Credit image={item.image} />
-      <a className="museum-source" href={item.source} {...external}>Explore the archival source ↗</a>
-    </div>
-  </div>;
-}
-
 export default function CinemaGallery() {
   const [region, setRegion] = useState('All cinema');
   const [query, setQuery] = useState('');
@@ -126,7 +105,7 @@ export default function CinemaGallery() {
     <section className="wrap museum-controls" id="museum-exhibits" aria-label="Explore the exhibition"><div className="museum-filters" role="group" aria-label="Filter by region">{regions.map((item) => <button key={item} className="btn btn--sm" aria-pressed={region === item} onClick={() => setRegion(item)}>{item === 'India' ? 'Indian cinema' : item === 'World' ? 'World cinema' : item}</button>)}</div><div className="museum-search"><label>Search exhibits<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Film, year, language…" /></label><label>Exhibition room<select value={era} onChange={(event) => setEra(event.target.value)}><option value="all">All six rooms</option>{rooms.map((room) => <option key={room.id} value={room.id}>{room.period} · {room.title}</option>)}</select></label></div><p className="muted" aria-live="polite">{visible.reduce((n, room) => n + room.items.length, 0)} of {count} exhibits</p>{!visible.length && <div className="museum-empty"><p>No exhibits match your search.</p><button className="btn" onClick={() => { setQuery(''); setRegion('All cinema'); setEra('all'); }}>Reset filters</button></div>}</section>
     {visible.map((room) => <section className="wrap museum-room" key={room.id} id={'room-' + room.id}><header className="museum-room__head"><span className="museum-kicker">ROOM {roomNumber(room)} / {room.period}</span><h2>{room.title}</h2><p className="muted">{room.intro}</p></header><div className="museum-grid">{room.items.map((item) => <article className="museum-card" key={item.title}><button className="museum-card__image" onClick={() => setSelected(item)} aria-label={'Explore ' + item.title}><Frame item={item} /></button><div className="museum-card__body"><span className="museum-kicker">{item.year} · {item.country}</span><h3><button onClick={() => setSelected(item)}>{item.title}</button></h3><p>{item.description}</p><Credit image={item.image} /><button className="museum-more" onClick={() => setSelected(item)}>Open trivia +</button><a className="museum-source" href={item.source} {...external}>{item.image ? 'Explore the story' : 'Explore archival reference'} ↗</a></div></article>)}</div></section>)}
     <section className="wrap museum-room"><header className="museum-room__head"><span className="museum-kicker">BEYOND THE SCREEN</span><h2>The art of making cinema</h2></header><div className="museum-craft">{craft.map(([title, description, source], index) => <a key={title} href={source} {...external}><span className="museum-kicker">CRAFT / 0{index + 1}</span><h3>{title}</h3><p>{description}</p><span>Explore ↗</span></a>)}</div></section>
-    <section className="wrap museum-end"><h2>The story continues.</h2><p className="muted">Explore Universal Cinema Factory’s own story, films, sets and memories in our studio legacy.</p><Link to="/legacy" className="btn">Explore our legacy</Link><p className="museum-credit">Archival media courtesy of credited creators and Wikimedia Commons. Where a reusable image has not been cleared, the exhibit provides a reference instead of reproducing a copyrighted still.</p></section>
+    <section className="wrap museum-end"><h2>The story continues.</h2><p className="muted">Explore Universal Cinema Factory’s own story, films, sets and memories in our studio legacy.</p><Link to="/legacy" className="btn">Explore our legacy</Link><p className="museum-credit">Archival media courtesy of credited creators and Wikimedia Commons. Some exhibits use related portraits, posters or production photographs rather than original film stills. See each archive record for attribution and reuse conditions.</p></section>
     <Modal open={!!selected} onClose={() => setSelected(null)} label={selected?.title || 'Cinema exhibit'}>{selectedWithRoom && <ExhibitModal item={selectedWithRoom} onClose={() => setSelected(null)} />}</Modal>
   </div>;
 }

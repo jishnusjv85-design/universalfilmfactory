@@ -1,21 +1,24 @@
 /* ==========================================================================
-   Universal Cinema Factory — design tokens
-   Velvet-seat maroon, projector light, marquee-bulb amber, ticket-stub paper.
+   Universal Cinema Factory — premium palette
+   Obsidian black, champagne gold, warm ivory, with a midnight-blue depth glow.
+   One metal (champagne) carries every accent; everything else stays quiet.
    ========================================================================== */
 :root {
-  --velvet: #2a0a12;
-  --velvet-deep: #1c060c;
-  --velvet-up: #3b111c;
-  --curtain: #6b1426;
-  --light: #fff1dc;
-  --light-dim: rgba(255, 241, 220, 0.68);
-  --light-faint: rgba(255, 241, 220, 0.14);
-  --bulb: #ffb547;
-  --bulb-hot: #ffd27f;
-  --stub: #ead9b5;
-  --stub-ink: #3a1d10;
+  --velvet: #0b0b0d;
+  --velvet-deep: #060607;
+  --velvet-up: #151518;
+  --curtain: #5c4b32;
+  --light: #f3eee6;
+  --light-dim: rgba(243, 238, 230, 0.64);
+  --light-faint: rgba(243, 238, 230, 0.11);
+  --bulb: #d9c29a;
+  --bulb-hot: #f1e3c4;
+  --gold: linear-gradient(120deg, #f7ecd3 0%, #d9c29a 32%, #a88b5c 58%, #efe0bd 82%, #c9ae7f 100%);
+  --midnight: #0d1220;
+  --stub: #f3ecdf;
+  --stub-ink: #17140f;
   --black: #000;
-  --ok: #8fd694;
+  --ok: #3dd68c;
   --err: #ff8a7a;
 
   --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
@@ -42,7 +45,10 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
   margin: 0;
-  background: var(--velvet);
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(217, 194, 154, 0.09), transparent 65%),
+    radial-gradient(900px 650px at -10% 35%, rgba(70, 90, 150, 0.1), transparent 60%),
+    var(--velvet);
   color: var(--light);
   font-family: var(--body);
   font-size: var(--t-base);
@@ -551,3 +557,98 @@ tr:last-child td { border-bottom: 0; }
 .code-fresh__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; background: var(--velvet-deep); border: 1px solid var(--bulb); border-radius: 10px; padding: 0.9rem 1.1rem; }
 .code-fresh__item b { font-family: var(--display); font-size: 2.2rem; letter-spacing: 0.18em; color: var(--bulb-hot); line-height: 1; }
 .code-pill { font-family: var(--display); font-size: 1.25rem; letter-spacing: 0.12em; }
+
+/* ==========================================================================
+   Premium palette overrides
+   ========================================================================== */
+body::after { opacity: 0.045; }
+.gold-text, .hero__title .line:nth-child(2) > span, .steps li::before, .timeline time, .ratecard__price,
+.stub--on b, .episode b, .unlock__price, .hero__qnum {
+  background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.steps li::before, .timeline time { justify-self: start; }
+.hero__title .line:nth-child(2) { color: var(--bulb); }
+
+.btn:hover { border-color: rgba(217, 194, 154, 0.6); }
+.btn--bulb {
+  background: var(--gold); background-size: 170% 100%; color: #14110c; border-color: transparent;
+  box-shadow: 0 10px 30px -12px rgba(217, 194, 154, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: background-position 0.6s var(--ease), box-shadow 0.3s var(--ease), transform 0.25s var(--ease);
+}
+.btn--bulb:hover { background-position: 100% 0; border-color: transparent; box-shadow: 0 14px 40px -10px rgba(217, 194, 154, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+.btn--light { background: var(--light); color: var(--velvet); border-color: var(--light); }
+
+.nav--solid { background: rgba(8, 8, 10, 0.82); box-shadow: 0 1px 0 rgba(217, 194, 154, 0.14); }
+.nav__links a.active { background: rgba(217, 194, 154, 0.12); color: var(--bulb-hot); }
+
+.chip { background: rgba(10, 10, 12, 0.55); border: 1px solid var(--light-faint); }
+.chip i { background: var(--bulb); box-shadow: 0 0 10px rgba(217, 194, 154, 0.8); }
+.chip--shooting i { background: #e5484d; box-shadow: 0 0 10px #e5484d; }
+.chip--release_confirmed i, .chip--released i { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+
+.leader { background: radial-gradient(45% 45% at 50% 45%, rgba(217, 194, 154, 0.08), transparent 70%), #050506; }
+
+.hero__fallback {
+  background: radial-gradient(ellipse at 72% 24%, rgba(217, 194, 154, 0.24) 0, transparent 46%),
+    radial-gradient(ellipse at 18% 86%, rgba(70, 90, 150, 0.3) 0, transparent 48%), #070709;
+}
+.hero__shade {
+  background: linear-gradient(180deg, rgba(6, 6, 7, 0.12) 0%, rgba(6, 6, 7, 0.05) 40%, rgba(11, 11, 13, 0.96) 100%),
+    linear-gradient(90deg, rgba(6, 6, 7, 0.78) 0%, transparent 60%);
+}
+.hero__switcher, .hero__ctrl { background: rgba(8, 8, 10, 0.62); }
+.hero__tab--active { background: rgba(217, 194, 154, 0.14); }
+.hero__qitem--active { background: rgba(21, 21, 24, 0.9); }
+
+.board { background: linear-gradient(90deg, #050506, #121216 50%, #050506); }
+.board__item b { color: var(--bulb-hot); text-shadow: 0 0 16px rgba(217, 194, 154, 0.45); }
+
+.prebook {
+  background: radial-gradient(55% 45% at 50% 62%, rgba(217, 194, 154, 0.1), transparent 70%),
+    linear-gradient(180deg, transparent 0%, var(--midnight) 50%, transparent 100%);
+}
+.section--stage {
+  background: radial-gradient(55% 55% at 88% 0%, rgba(217, 194, 154, 0.08), transparent 70%),
+    radial-gradient(45% 55% at 0% 100%, rgba(70, 90, 150, 0.14), transparent 70%), #08080a;
+}
+
+.ticket__price { color: var(--stub-ink); }
+.ticket__price small { color: rgba(23, 20, 15, 0.75); }
+.stub { border-color: rgba(23, 20, 15, 0.22); color: rgba(23, 20, 15, 0.42); }
+.stub--on {
+  background: linear-gradient(150deg, #1d1d22 0%, #0b0b0d 100%); border-color: #0b0b0d; border-style: solid;
+  box-shadow: inset 0 0 0 1px rgba(217, 194, 154, 0.45), 0 6px 16px -8px rgba(0, 0, 0, 0.7); color: var(--light);
+}
+
+.ratecard { background: radial-gradient(80% 120% at 100% 0%, rgba(217, 194, 154, 0.08), transparent 60%), #09090b; }
+.ratecard__row { border-bottom-color: rgba(217, 194, 154, 0.14); }
+.ratecard__price { text-shadow: none; filter: drop-shadow(0 0 12px rgba(217, 194, 154, 0.3)); }
+.title-card__price { background: var(--gold); color: #14110c; }
+.title-card__price--owned { background: var(--light); color: var(--velvet); }
+.tab[aria-pressed='true'] { background: var(--gold); color: #14110c; border-color: transparent; }
+.still img { filter: grayscale(0.35) contrast(1.05) brightness(0.92); }
+.still:hover img { filter: grayscale(0) contrast(1.05) brightness(1); }
+
+.cta-band { background: linear-gradient(135deg, #efe2c6 0%, #d9c29a 45%, #b89a68 100%); color: var(--velvet); }
+.cta-band h2 { color: var(--velvet); }
+.cta-band .btn--bulb { background: var(--velvet); color: var(--bulb-hot); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.6); }
+.cta-band .btn--bulb:hover { background: #1c1c21; }
+
+.footer { background: radial-gradient(60% 50% at 50% 0%, rgba(217, 194, 154, 0.06), transparent 70%), #050506; border-top: 1px solid rgba(217, 194, 154, 0.12); }
+.footer__cols a:hover { color: var(--bulb-hot); }
+.film-hero__bg::after { background: linear-gradient(0deg, var(--velvet) 5%, rgba(11, 11, 13, 0.55) 60%, rgba(11, 11, 13, 0.2)); }
+
+.book-card .btn--light { background: var(--velvet); color: var(--light); border-color: var(--velvet); }
+.book-card hr { border-top-color: rgba(23, 20, 15, 0.25); }
+.book-card small { color: rgba(23, 20, 15, 0.7); }
+.booking, .stat, .editor, .unlock { background: linear-gradient(160deg, #18181c, #0e0e11); border: 1px solid rgba(217, 194, 154, 0.16); }
+.progress span { background: var(--gold); box-shadow: 0 0 10px rgba(217, 194, 154, 0.45); }
+.stages li.done { border-color: rgba(217, 194, 154, 0.4); }
+.stages li.now { border-color: var(--bulb); color: var(--bulb-hot); }
+.episode[aria-current='true'] { background: rgba(217, 194, 154, 0.08); }
+.code-input { background: #060607; }
+.modal-scrim { background: rgba(4, 4, 5, 0.88); }
+.toast { border-left-color: var(--bulb); }
+.toast--success { border-left-color: var(--ok); }
+.toast--error { border-left-color: #e5484d; }
+.code-fresh__item { background: #08080a; border-color: rgba(217, 194, 154, 0.5); }

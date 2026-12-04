@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { FilmCard, Poster, ScreenButton, StatusChip, TitleCard } from './ui.jsx';
 import { canPrebook, inr, longDate } from '../lib/format.js';
+import { useR2Slots, mergePromoSlots } from '../lib/r2Media.js';
 
 const EASE = [0.22, 1, 0.36, 1];
 const HERO_DURATION_MS = 30000;
@@ -52,15 +53,19 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
   const scale = useTransform(p, [0, 1], [1, 1.16]);
   const copyY = useTransform(p, [0, 0.9], [0, -90]);
   const copyO = useTransform(p, [0.45, 0.95], [1, 0]);
-  const promo = film?.promos?.[0];
+  const homeSlots = useR2Slots('home', ['main-teaser', '01', '02', '03', '04']);
+  const studio = homeSlots[0];
+  const originalPromo = film?.promos?.[0];
+  const promo = studio?.videoUrl ? { ...originalPromo, title: originalPromo?.title || 'Main teaser', videoUrl: studio.videoUrl, thumbnail: studio.thumbnail || originalPromo?.thumbnail } : originalPromo;
 
   const launchPromos = useMemo(() => {
     const filmMap = Object.fromEntries(films.map((f) => [f.slug, f]));
-    return promos
+    const original = promos
       .filter((item) => item.videoUrl)
       .map((item) => ({ ...item, film: filmMap[item.filmSlug] }))
       .sort((a, b) => (KIND_PRIORITY[a.kind] ?? 5) - (KIND_PRIORITY[b.kind] ?? 5));
-  }, [films, promos]);
+    return mergePromoSlots(original, homeSlots.slice(1), 'Teaser').filter((item) => item.videoUrl);
+  }, [films, promos, homeSlots]);
 
   const safeIndex = launchPromos.length ? teaserIndex % launchPromos.length : 0;
   const activeLaunch = launchPromos[safeIndex];
@@ -301,9 +306,9 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
                       <span className="play-dot" aria-hidden="true" />
                       Watch full video
                     </button>
-                    <Link to={`/films/${activeLaunch.filmSlug}`} className="btn">
+                    {activeLaunch.filmSlug && <Link to={`/films/${activeLaunch.filmSlug}`} className="btn">
                       {activeLaunch.film?.prebookOpen ? 'Pre-book for ₹100' : 'Explore film'}
-                    </Link>
+                    </Link>}
                   </div>
                 </div>
                 <div className="hero__queue" role="list" aria-label="Latest teasers and trailers">
@@ -494,13 +499,13 @@ export function TicketExplainer({ pricing, compact = false }) {
 export function PromoFeature({ promos, onPlay }) {
   const [active, setActive] = useState(0);
   if (!promos.length) return null;
-  const main = promos[active];
+  const main = promos[Math.min(active, promos.length - 1)];
   return (
     <div className="promo-feature">
       <ScreenButton promo={main} onPlay={onPlay} large />
       <div className="promo-list">
-        {promos.slice(0, 5).map((p, i) => (
-          <button key={p.id || i} className="promo-row" aria-current={i === active} onClick={() => (i === active ? onPlay(p) : setActive(i))}>
+        {promos.slice(0, Math.max(6, active + 1)).map((p, i) => (
+          <button key={p.id || i} className="promo-row" aria-current={i === active} disabled={!!p.empty} onClick={() => (i === active ? onPlay(p) : setActive(i))}>
             <span className="thumb"><Poster wide title={p.filmTitle} palette={p.palette} image={p.thumbnail} /></span>
             <span>
               <strong>{p.title}</strong>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import { Loading, Modal } from '../components/ui.jsx';
 import { Still, Timeline } from '../components/sections.jsx';
+import R2VideoSection from '../components/R2VideoSection.jsx';
 
 const CATS = { 'on-set': 'On set', premiere: 'Premieres', awards: 'Awards', 'behind-the-scenes': 'Behind the scenes', history: 'History' };
 
@@ -26,6 +27,7 @@ export default function GalleryPage() {
       </section>
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
+          <R2VideoSection section="legacy" positions={6} title="Legacy videos" />
           <div className="tabs" role="group" aria-label="Filter photos">
             <button className="tab" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>All photos</button>
             {cats.map((c) => <button key={c} className="tab" aria-pressed={cat === c} onClick={() => setCat(c)}>{CATS[c] || c}</button>)}

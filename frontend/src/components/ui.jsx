@@ -152,7 +152,7 @@ export function VideoModal({ video, onClose }) {
 
 export function ScreenButton({ promo, onPlay, large }) {
   return (
-    <button className="screen-btn" onClick={() => onPlay(promo)} aria-label={`Play ${promo.title}`}>
+    <button className="screen-btn" disabled={!!promo.empty} onClick={() => onPlay(promo)} aria-label={promo.empty ? `${promo.title}, coming soon` : `Play ${promo.title}`}>
       <Poster wide title={promo.filmTitle || promo.title} palette={promo.palette} image={promo.thumbnail} />
       <span className="screen-btn__shade" />
       <span className="screen-btn__label">
@@ -160,7 +160,7 @@ export function ScreenButton({ promo, onPlay, large }) {
           {large && <span>{promo.filmTitle}</span>}
           <h3>{promo.title}</h3>
         </span>
-        <span className="play-ring" aria-hidden="true"><span className="play-dot" /></span>
+        {!promo.empty && <span className="play-ring" aria-hidden="true"><span className="play-dot" /></span>}
       </span>
     </button>
   );

@@ -6,6 +6,8 @@ import { STAGES, STATUS, canPrebook, inr, longDate } from '../lib/format.js';
 import { FilmCard, Loading, Poster, ScreenButton, StatusChip, VideoModal } from '../components/ui.jsx';
 import { TicketExplainer } from '../components/sections.jsx';
 import PrebookPay from '../components/PrebookPay.jsx';
+import { useR2Promos } from '../lib/r2Media.js';
+import R2VideoSection from '../components/R2VideoSection.jsx';
 
 export function FilmsPage() {
   const [films, setFilms] = useState(null);
@@ -15,6 +17,7 @@ export function FilmsPage() {
       <div className="wrap">
         <h1 className="page-title">Films</h1>
         <p className="muted" style={{ fontSize: 'var(--t-md)', marginBottom: '3rem' }}>Everything we have announced, are shooting, or are about to release.</p>
+        <R2VideoSection section="films" positions={4} title="Film previews" />
         {!films ? <Loading /> : (
           <div className="title-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))' }}>
             {films.map((f) => <FilmCard key={f.id} film={f} />)}
@@ -154,6 +157,7 @@ export function PrebookPage() {
         <div className="wrap">
           <h1 className="page-title">Pre-book</h1>
           <TicketExplainer pricing={pricing} compact />
+          <R2VideoSection section="pre-book" positions={4} title="Pre-book previews" />
         </div>
       </section>
       <section className="section" style={{ background: 'var(--velvet-deep)' }}>
@@ -212,8 +216,9 @@ export function PromosPage() {
   const [film, setFilm] = useState('all');
   const [video, setVideo] = useState(null);
   useEffect(() => { api.promos().then(setPromos); }, []);
-  const films = [...new Set((promos || []).map((p) => p.filmTitle))];
-  const shown = (promos || []).filter((p) => film === 'all' || p.filmTitle === film);
+  const displayPromos = useR2Promos(promos || []);
+  const films = [...new Set(displayPromos.filter((p) => !p.empty).map((p) => p.filmTitle))];
+  const shown = displayPromos.filter((p) => film === 'all' || p.filmTitle === film);
   return (
     <div className="page-top section">
       <div className="wrap">
@@ -228,7 +233,7 @@ export function PromosPage() {
             {shown.map((p, i) => (
               <div key={p.id || i} className="stack" style={{ gap: '0.75rem' }}>
                 <ScreenButton promo={p} onPlay={setVideo} />
-                <Link className="muted" style={{ fontSize: 'var(--t-sm)' }} to={`/films/${p.filmSlug}`}>From {p.filmTitle}</Link>
+                {p.filmSlug && <Link className="muted" style={{ fontSize: 'var(--t-sm)' }} to={`/films/${p.filmSlug}`}>From {p.filmTitle}</Link>}
               </div>
             ))}
           </div>

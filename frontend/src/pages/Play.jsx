@@ -8,6 +8,7 @@ import { Loading, Poster, TitleCard, VideoModal } from '../components/ui.jsx';
 import PayCodeModal from '../components/PayCodeModal.jsx';
 import { forgetCode, saveCode, savedCode, tierName, withLocalUnlocks } from '../lib/watchCodes.js';
 import { RateCard } from '../components/sections.jsx';
+import R2VideoSection from '../components/R2VideoSection.jsx';
 
 const TABS = [
   ['', 'Everything'],
@@ -42,6 +43,10 @@ export function PlayPage() {
         <div className="tabs" role="group" aria-label="Filter by type">
           {TABS.map(([v, l]) => <button key={v} className="tab" aria-pressed={type === v} onClick={() => setType(v)}>{l}</button>)}
         </div>
+        {!type && <R2VideoSection section="ucf" positions={4} title="UCF Play previews" />}
+        {(!type || type === 'short') && <R2VideoSection section="short-videos" positions={6} title="Short video previews" />}
+        {(!type || type === 'film') && <R2VideoSection section="films" positions={4} title="Film previews" />}
+        {(!type || type === 'series') && <R2VideoSection section="web-series" positions={4} title="Web series previews" />}
         {!items ? <Loading /> : (
           <div className="title-grid">{items.map((c) => <TitleCard key={c.id} item={c} />)}</div>
         )}

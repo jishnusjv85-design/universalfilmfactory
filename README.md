@@ -152,3 +152,9 @@ Everything below is placeholder content so the site looks complete in the demo:
 2. Can one person make several bookings for the same film? (Currently yes.)
 3. UCF Play access: lifetime (current default) or limited, e.g. 30 days? Set with `ACCESS_DAYS`.
 4. List of partner theatres, and whether theatre staff get their own `theatre` logins for scanning tickets.
+
+## R2 public website media
+
+The frontend checks the public R2 bucket via `https://media.universalcinemafactory.com` (override with `VITE_MEDIA_BASE_URL`). Upload `video.mp4` and optionally `thumbnail.webp` in each slot. No redeploy is needed for later uploads once this frontend version is deployed; a new page visit checks the objects. Missing objects keep existing promo media or hide empty sections. Slots are numbered from 01 and gaps do not shift subsequent boxes. The home studio screen uses `home/main-teaser/video.mp4`; launch teasers use `home/01`–`home/04`. Promo page and homepage promo feature use `promo/01`–`promo/06`. Pre-book, UCF, legacy, films, short videos and web series have their own numbered public preview sections. Other video areas use `other/about/video.mp4` and `other/videos/video.mp4`.
+
+**Public previews only.** Do not upload pay-per-view full films or episodes to the public bucket. Existing authenticated streaming and watch-code paths are unchanged. R2 CORS must allow the site origin and GET/HEAD, with ETag exposed. For immediate replacements when the CDN has a stale object, purge that URL from Cloudflare cache.

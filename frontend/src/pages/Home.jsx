@@ -5,6 +5,8 @@ import { Hero, InProduction, MarqueeBoard, PlayShelf, PromoFeature, RateCard, St
 import { VideoModal } from '../components/ui.jsx';
 import { usePricing } from '../lib/usePricing.js';
 import { withLocalUnlocks } from '../lib/watchCodes.js';
+import { useR2Promos } from '../lib/r2Media.js';
+import R2VideoSection from '../components/R2VideoSection.jsx';
 
 export default function Home() {
   const [films, setFilms] = useState([]);
@@ -13,6 +15,7 @@ export default function Home() {
   const [gallery, setGallery] = useState([]);
   const [video, setVideo] = useState(null);
   const pricing = usePricing();
+  const displayPromos = useR2Promos(promos);
 
   useEffect(() => {
     api.films().then(setFilms).catch(() => {});
@@ -32,6 +35,7 @@ export default function Home() {
       <section className="section prebook" aria-label="Pre-booking">
         <div className="wrap">
           <TicketExplainer pricing={pricing} />
+          <R2VideoSection section="pre-book" positions={4} title="Pre-book previews" />
           <div style={{ marginTop: '2.5rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <Link to="/prebook" className="btn btn--bulb">Choose a film to pre-book</Link>
             <Link to="/account" className="btn">My tickets</Link>
@@ -45,7 +49,7 @@ export default function Home() {
             <h2 id="promos-h">First looks, teasers and trailers</h2>
             <p>Every promo we release premieres here first. Free to watch, no account needed.</p>
           </div>
-          <PromoFeature promos={promos} onPlay={setVideo} />
+          <PromoFeature promos={displayPromos} onPlay={setVideo} />
         </div>
       </section>
 
@@ -63,6 +67,7 @@ export default function Home() {
         </div>
         <div style={{ marginTop: '4rem' }}>
           <PlayShelf items={titles} />
+          <div className="wrap"><R2VideoSection section="ucf" positions={4} title="UCF Play previews" /></div>
         </div>
       </section>
 
@@ -76,10 +81,13 @@ export default function Home() {
             <div className="mosaic">
               {gallery.slice(0, 5).map((g) => <Still key={g.id} item={g} />)}
             </div>
+            <R2VideoSection section="legacy" positions={6} title="Legacy videos" />
             <Link to="/gallery" className="btn" style={{ marginTop: '1.5rem' }}>Open the gallery</Link>
           </div>
         </div>
       </section>
+
+      <div className="wrap"><R2VideoSection section="other" positions={['about', 'videos']} title="More from UCF" /></div>
 
       <section className="cta-band" style={{ background: 'linear-gradient(180deg, var(--velvet), var(--curtain))' }}>
         <div className="wrap">

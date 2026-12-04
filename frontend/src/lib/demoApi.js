@@ -41,6 +41,16 @@ const load = () => {
       localStorage.setItem(KEY, JSON.stringify(db));
     }
     db.codes = db.codes || [];
+    // Fields added to the seed after a browser cached its demo copy
+    let changed = false;
+    for (const sf of seed.films) {
+      const f = db.films.find((x) => x.slug === sf.slug);
+      if (!f) continue;
+      for (const k of ['poster', 'backdrop', 'statusLine']) {
+        if (sf[k] !== undefined && f[k] === undefined) { f[k] = sf[k]; changed = true; }
+      }
+    }
+    if (changed) localStorage.setItem(KEY, JSON.stringify(db));
     return db;
   } catch {
     return fresh();

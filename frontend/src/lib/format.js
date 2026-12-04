@@ -17,6 +17,7 @@ export const TYPE_LABEL = { short: 'Short film', film: 'Feature film', series: '
 export const canPrebook = (f) => f && f.prebookOpen && ['announced', 'shooting', 'post_production', 'release_confirmed'].includes(f.status) && f.status !== 'announced';
 
 export const filmLine = (f) => {
+  if (f.statusLine) return f.statusLine;
   if (f.status === 'release_confirmed') return `In theatres ${longDate(f.releaseDate)}`;
   return STATUS[f.status]?.line || '';
 };

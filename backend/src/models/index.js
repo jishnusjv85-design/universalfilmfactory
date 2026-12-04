@@ -34,6 +34,7 @@ const filmSchema = new Schema(
       default: 'announced',
     },
     releaseDate: Date, // set when status becomes release_confirmed
+    statusLine: String, // optional text shown instead of the automatic line, e.g. "Launching tomorrow"
     prebookOpen: { type: Boolean, default: true },
     prebookLimit: { type: Number, default: 0 }, // 0 = unlimited bookings
     poster: String,

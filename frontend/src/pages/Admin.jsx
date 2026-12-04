@@ -11,7 +11,7 @@ import { tierName, whatsappLink } from '../lib/watchCodes.js';
 const FILM_FIELDS = [
   ['title', 'Title'], ['tagline', 'Tagline'], ['synopsis', 'Synopsis', 'textarea'],
   ['director', 'Director'], ['cast', 'Cast (comma separated)', 'list'], ['genre', 'Genre (comma separated)', 'list'],
-  ['language', 'Language'], ['status', 'Stage', 'select', Object.keys(STATUS)], ['releaseDate', 'Release date', 'date'],
+  ['language', 'Language'], ['status', 'Stage', 'select', Object.keys(STATUS)], ['releaseDate', 'Release date', 'date'], ['statusLine', 'Status line (optional, replaces "In theatres <date>"), e.g. Launching tomorrow'],
   ['prebookOpen', 'Pre-booking open', 'check'], ['prebookLimit', 'Booking limit (0 = no limit)', 'number'],
   ['featured', 'Show in the home page hero', 'check'], ['order', 'Sort order', 'number'],
   ['palette', 'Poster colours', 'colors'], ['poster', 'Poster image URL'], ['backdrop', 'Backdrop image URL'],

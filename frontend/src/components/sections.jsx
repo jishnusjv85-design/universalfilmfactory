@@ -368,6 +368,7 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
 /* ---------------- Marquee board with bulbs ---------------- */
 export function MarqueeBoard({ films }) {
   const items = films.map((f) => {
+    if (f.statusLine) return [f.title, f.statusLine.charAt(0).toLowerCase() + f.statusLine.slice(1)];
     if (f.status === 'release_confirmed') return [f.title, `opens ${longDate(f.releaseDate)}`];
     if (f.status === 'shooting') return [f.title, 'is shooting now'];
     if (f.status === 'post_production') return [f.title, 'is in the edit'];

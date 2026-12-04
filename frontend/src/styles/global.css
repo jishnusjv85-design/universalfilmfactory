@@ -491,7 +491,5 @@ tr:last-child td { border-bottom: 0; }
 .brand__logo { height: 62px; width: auto; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.45)); transition: height 0.4s var(--ease); }
 .nav--solid .brand__logo { height: 50px; }
 @media (max-width: 560px) { .brand__logo { height: 44px; } .nav--solid .brand__logo { height: 38px; } }
-.leader__name { display: grid; justify-items: center; gap: 0.4rem; }
-.leader__logo { width: min(46vw, 220px); height: auto; }
 .footer__brand { display: grid; gap: 1rem; justify-items: start; margin-bottom: 3rem; }
 .footer__logo { width: min(70vw, 300px); height: auto; }

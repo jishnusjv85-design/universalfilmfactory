@@ -1,0 +1,13 @@
+#!/bin/sh
+# Forced command for the GitHub Actions deploy key (see ~ucfdeploy/.ssh/authorized_keys).
+# Accepts exactly: "deploy <40-char commit sha>". Anything else is refused.
+set -eu
+cmd="${SSH_ORIGINAL_COMMAND:-}"
+case "$cmd" in
+  "deploy "*) sha="${cmd#deploy }" ;;
+  *) echo "refused: only 'deploy <commit-sha>' is allowed" >&2; exit 2 ;;
+esac
+if ! printf '%s' "$sha" | grep -Eq '^[0-9a-f]{40}$'; then
+  echo "refused: not a full commit sha" >&2; exit 2
+fi
+exec sudo -n /usr/local/bin/ucf-deploy "$sha"

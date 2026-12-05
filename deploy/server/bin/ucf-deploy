@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Universal Cinema Factory — auto-deploy from GitHub main.
+# Run by ucf-deploy.timer every minute; safe to run by hand: sudo ucf-deploy [--force]
+# Rebuilds only what changed. If the backend fails its health check, rolls back to the previous commit.
+set -uo pipefail
+
+APP=/opt/ucf
+WEBROOT=/var/www/cinema
+BRANCH=main
+LOG=/var/log/ucf-deploy.log
+FAILED=/var/lib/ucf-deploy/failed-sha     # a commit that failed is not retried until a newer one arrives
+FORCE=${1:-}
+TARGET=""                                  # CI/CD passes the exact commit that passed its checks
+if printf '%s' "$FORCE" | grep -Eq '^[0-9a-f]{40}$'; then TARGET=$FORCE; FORCE=""; fi
+
+mkdir -p /var/lib/ucf-deploy
+exec 9>/var/lock/ucf-deploy.lock
+if [ -n "$TARGET" ]; then
+  flock -w 900 9 || { echo "another deploy is still running"; exit 1; }   # CI waits its turn
+else
+  flock -n 9 || exit 0                     # timer: skip if another deploy is running
+fi
+
+log() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
+
+# Put the code (and the API, if it was rebuilt) back on the last good commit,
+# so the next push is compared against what is actually live.
+rollback() {
+  log "Rolling back to ${OLD:0:7}"
+  cd "$APP" && git reset -q --hard "$OLD"
+  if [ "${BACKEND_CHANGED:-0}" = 1 ]; then (cd "$APP/backend" && docker compose up -d --build >>"$LOG" 2>&1); fi
+  echo "$NEW" > "$FAILED"
+  exit 1
+}
+
+cd "$APP" || exit 1
+git fetch -q origin "$BRANCH" || { log "git fetch failed"; exit 1; }
+
+OLD=$(git rev-parse HEAD)
+NEW=$(git rev-parse "origin/$BRANCH")
+if [ -n "$TARGET" ]; then
+  git cat-file -e "$TARGET^{commit}" 2>/dev/null || { log "CI asked for unknown commit ${TARGET:0:7}"; exit 1; }
+  git merge-base --is-ancestor "$TARGET" "origin/$BRANCH" || { log "CI commit ${TARGET:0:7} is not on $BRANCH; refused"; exit 1; }
+  if git merge-base --is-ancestor "$TARGET" "$OLD"; then echo "Already live: ${OLD:0:7} includes ${TARGET:0:7}"; exit 0; fi
+  NEW=$TARGET
+fi
+if [ "$OLD" = "$NEW" ] && [ "$FORCE" != "--force" ]; then exit 0; fi
+if [ -f "$FAILED" ] && [ "$(cat "$FAILED")" = "$NEW" ] && [ "$FORCE" != "--force" ]; then exit 0; fi
+
+log "=== Deploying ${OLD:0:7} -> ${NEW:0:7}: $(git log -1 --format=%s "$NEW")"
+git merge -q --ff-only "$NEW" || { log "Cannot fast-forward (local changes or history rewrite); fix by hand"; echo "$NEW" > "$FAILED"; exit 1; }
+
+if [ "$FORCE" = "--force" ]; then CHANGED=$'backend/\nfrontend/'; else CHANGED=$(git diff --name-only "$OLD" "$NEW"); fi
+BACKEND_CHANGED=$(grep -q '^backend/' <<<"$CHANGED" && echo 1 || echo 0)
+FRONTEND_CHANGED=$(grep -q '^frontend/' <<<"$CHANGED" && echo 1 || echo 0)
+
+# ---- Backend ----------------------------------------------------------------
+if [ "$BACKEND_CHANGED" = 1 ]; then
+  log "Backend changed: rebuilding API container"
+  cd "$APP/backend"
+  if docker compose up -d --build >>"$LOG" 2>&1; then
+    ok=0
+    for _ in $(seq 1 30); do curl -fs http://127.0.0.1:4000/api/health >/dev/null && { ok=1; break; }; sleep 2; done
+  else ok=0; fi
+  if [ "$ok" != 1 ]; then
+    log "Backend FAILED health check"
+    docker compose logs api --tail 40 >>"$LOG" 2>&1
+    rollback
+  fi
+  log "Backend healthy"
+fi
+
+# ---- One-off database scripts (backend/src/apply*.js) ----------------------
+# Each runs once, after the backend is healthy, in the order it was added to git.
+# The database is backed up before each run. A script that fails is logged and
+# skipped (not retried) until: sudo ucf-deploy --force
+APPLIED=/var/lib/ucf-deploy/applied-scripts
+SCRIPT_FAILED=/var/lib/ucf-deploy/failed-scripts
+DB_BACKUPS=/var/www/backup/db-backups
+touch "$APPLIED" "$SCRIPT_FAILED"
+run_db_scripts() {
+  cd "$APP"
+  local scripts s name backup
+  scripts=$(git log --reverse --diff-filter=A --format= --name-only -- 'backend/src/apply*.js' | awk 'NF && !seen[$0]++')
+  for s in $scripts; do
+    [ -f "$s" ] || continue
+    name=$(basename "$s")
+    grep -qxF "$name" "$APPLIED" && continue
+    if grep -qxF "$name" "$SCRIPT_FAILED" && [ "$FORCE" != "--force" ]; then continue; fi
+    mkdir -p "$DB_BACKUPS"
+    backup="$DB_BACKUPS/ucf-before-${name%.js}-$(date +%F-%H%M%S).archive.gz"
+    if ! (cd "$APP/backend" && docker compose exec -T mongo mongodump --quiet --db ucf --archive --gzip) > "$backup"; then
+      log "DB backup FAILED; not running $name"; rm -f "$backup"; return 1
+    fi
+    log "DB script: running $name (backup: $backup)"
+    if (cd "$APP/backend" && timeout 300 docker compose exec -T api node "src/$name") >>"$LOG" 2>&1; then
+      echo "$name" >> "$APPLIED"
+      sed -i "/^$(printf '%s' "$name" | sed 's/[.]/\\./g')\$/d" "$SCRIPT_FAILED"
+      log "DB script: $name done"
+    else
+      grep -qxF "$name" "$SCRIPT_FAILED" || echo "$name" >> "$SCRIPT_FAILED"
+      log "DB script: $name FAILED (data can be restored from $backup); skipped until: sudo ucf-deploy --force"
+    fi
+  done
+  # keep the 20 newest automatic backups
+  ls -1t "$DB_BACKUPS"/ucf-before-*.archive.gz 2>/dev/null | tail -n +21 | xargs -r rm -f
+}
+
+if [ "$BACKEND_CHANGED" = 1 ]; then run_db_scripts; fi
+
+# ---- Frontend ---------------------------------------------------------------
+if [ "$FRONTEND_CHANGED" = 1 ]; then
+  log "Frontend changed: building"
+  cd "$APP/frontend"
+  if { [ "$FORCE" = "--force" ] || grep -q '^frontend/package' <<<"$CHANGED" || [ ! -d node_modules ]; } ; then
+    npm ci --no-audit --no-fund >>"$LOG" 2>&1 || { log "npm ci FAILED; site left unchanged"; rollback; }
+  fi
+  if npm run build >>"$LOG" 2>&1 && [ -f dist/index.html ]; then
+    rsync -a --delete dist/ "$WEBROOT/"
+    log "Frontend published to $WEBROOT"
+  else
+    log "Frontend build FAILED; site left on previous version"
+    rollback
+  fi
+fi
+
+rm -f "$FAILED"
+log "=== Done: live at ${NEW:0:7}"

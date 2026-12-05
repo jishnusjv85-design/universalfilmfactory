@@ -1,0 +1,10 @@
+[Unit]
+Description=Universal Cinema Factory auto-deploy from GitHub main
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ucf-deploy
+Nice=10
+TimeoutStartSec=20min

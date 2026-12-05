@@ -1,0 +1,1 @@
+ucfdeploy ALL=(root) NOPASSWD: /usr/local/bin/ucf-deploy ^[0-9a-f]{40}$

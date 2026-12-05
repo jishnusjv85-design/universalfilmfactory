@@ -62,6 +62,15 @@ const load = () => {
       db.applied.push('premadavanam-v1');
       changed = true;
     }
+    if (!db.applied.includes('sardar-modi-v1')) {
+      const f = db.films.find((x) => x.slug === 'monsoon-ledger' || x.slug === 'sardar-modi');
+      const sf = seed.films.find((x) => x.slug === 'sardar-modi');
+      if (f && sf) {
+        for (const k of ['slug', 'title', 'poster', 'backdrop']) f[k] = sf[k];
+      }
+      db.applied.push('sardar-modi-v1');
+      changed = true;
+    }
     for (const sf of seed.films) {
       const f = db.films.find((x) => x.slug === sf.slug);
       if (!f) continue;

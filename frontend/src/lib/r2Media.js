@@ -140,6 +140,7 @@ const retiredTitles = {
   'ninth reel': ['day 1 on set'],
   'premadavanam': ['day 1 on set'],
   'monsoon ledger': ['first look motion poster'],
+  'sardar modi': ['first look motion poster'],
   'kalari nights': ['announcement video']
 };
 const normalizePromo = value => String(value || '').trim().toLowerCase().replace(/\s+/g,' ');

@@ -81,7 +81,7 @@ export function BookCard({ film }) {
   );
 }
 
-const RENAMED = { 'ninth-reel': 'premadavanam', 'the-last-ferry-to-beypore': 'coming-soon' };
+const RENAMED = { 'ninth-reel': 'premadavanam', 'monsoon-ledger': 'sardar-modi', 'the-last-ferry-to-beypore': 'coming-soon' };
 
 export function FilmPage() {
   const { slug } = useParams();

@@ -45,8 +45,8 @@
       ]
     },
     {
-      "slug": "monsoon-ledger",
-      "title": "Monsoon Ledger",
+      "slug": "sardar-modi",
+      "title": "Sardar Modi",
       "tagline": "Every account gets settled when the rains come.",
       "synopsis": "A small-town bank clerk finds a ledger that balances only if three powerful men are dead before the monsoon ends.",
       "genre": ["Crime", "Drama"],
@@ -56,6 +56,8 @@
       "status": "post_production",
       "prebookOpen": true,
       "palette": ["#1B2A3A", "#9FC4C9"],
+      "poster": "/posters/sardar-modi-poster.webp",
+      "backdrop": "/posters/sardar-modi-backdrop.webp",
       "order": 3,
       "promos": [
         { "title": "First look motion poster", "kind": "first-look", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg" }

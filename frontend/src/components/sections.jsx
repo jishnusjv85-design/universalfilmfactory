@@ -51,7 +51,6 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const bar = useTransform(p, [0, 1], ['6vh', '19vh']);
   const scale = useTransform(p, [0, 1], [1, 1.16]);
-  const copyY = useTransform(p, [0, 0.9], [0, -90]);
   const copyO = useTransform(p, [0.45, 0.95], [1, 0]);
   const homeSlots = useR2Slots('home', ['main-teaser', '01', '02', '03', '04']);
   const studio = homeSlots[0];
@@ -275,7 +274,7 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
           </motion.div>
         )}
 
-        <motion.div className="hero__copy" style={reduce ? undefined : { y: copyY, opacity: copyO }}>
+        <motion.div className="hero__copy" data-lenis-prevent style={reduce ? undefined : { opacity: copyO }}>
           <AnimatePresence mode="wait">
             {isLaunch ? (
               <motion.div

@@ -146,6 +146,7 @@ function Footer() {
             <h4>Studio</h4>
             <a href="mailto:hello@universalcinemafactory.com">hello@universalcinemafactory.com</a>
             <a href="https://wa.me/918075005115" target="_blank" rel="noopener noreferrer">WhatsApp +91 80750 05115</a>
+            <a href="tel:+919961902533">Mobile +91 99619 02533</a>
             <span className="muted">Kerala</span>
           </div>
         </div>

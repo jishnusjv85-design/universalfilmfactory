@@ -38,6 +38,7 @@ export const useMedia = (q) => {
 export function Hero({ film, films = [], promos = [], onPlayPromo, paused = false }) {
   const ref = useRef(null);
   const videoRef = useRef(null);
+  const heroCopyRef = useRef(null);
   const elapsedRef = useRef(0);
   const reduce = useReducedMotion();
   const [delay] = useState(() => (sessionStorage.getItem('ucf-leader') ? 0.15 : 2.35));
@@ -71,6 +72,34 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
   const safeIndex = launchPromos.length ? teaserIndex % launchPromos.length : 0;
   const activeLaunch = launchPromos[safeIndex];
   const isLaunch = mode === 'launch' && Boolean(activeLaunch);
+
+  // Let normal wheel scrolling reach Lenis unless the copy actually overflows.
+  // Very short viewports retain access to all buttons using native inner scrolling.
+  useEffect(() => {
+    const el = heroCopyRef.current;
+    if (!el) return;
+    const check = () => {
+      if (el.scrollHeight > el.clientHeight + 2) el.setAttribute('data-lenis-prevent', '');
+      else el.removeAttribute('data-lenis-prevent');
+    };
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(check) : null;
+    const observe = () => {
+      observer?.disconnect();
+      observer?.observe(el);
+      for (const child of el.children) observer?.observe(child);
+      check();
+    };
+    const mutation = new MutationObserver(observe);
+    mutation.observe(el, { childList: true });
+    window.addEventListener('resize', check);
+    observe();
+    return () => {
+      observer?.disconnect();
+      mutation.disconnect();
+      window.removeEventListener('resize', check);
+      el.removeAttribute('data-lenis-prevent');
+    };
+  }, []);
 
   useEffect(() => {
     if (leaderDone) return;
@@ -274,7 +303,7 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
           </motion.div>
         )}
 
-        <motion.div className="hero__copy" data-lenis-prevent style={reduce ? undefined : { opacity: copyO }}>
+        <motion.div className="hero__copy" ref={heroCopyRef} style={reduce ? undefined : { opacity: copyO }}>
           <AnimatePresence mode="wait">
             {isLaunch ? (
               <motion.div

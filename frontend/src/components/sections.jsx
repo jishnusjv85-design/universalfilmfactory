@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { FilmCard, Poster, ScreenButton, StatusChip, TitleCard, PreviewImage } from './ui.jsx';
 import { canPrebook, inr, longDate } from '../lib/format.js';
-import { useR2Slots, mergePromoSlots, uniquePromos } from '../lib/r2Media.js';
+import { useR2Slots, mergePromoSlots, uniquePromos, isRetiredPromo } from '../lib/r2Media.js';
 
 const EASE = [0.22, 1, 0.36, 1];
 const HERO_DURATION_MS = 30000;
@@ -55,18 +55,18 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
   const copyO = useTransform(p, [0.45, 0.95], [1, 0]);
   const homeSlots = useR2Slots('home', ['main-teaser', '01', '02', '03', '04']);
   const studio = homeSlots[0];
-  const originalPromo = film?.promos?.[0];
+  const originalPromo = film?.promos?.find(item => !isRetiredPromo(item, film.title));
   const promo = studio?.videoUrl ? { ...originalPromo, title: originalPromo?.title || 'Main teaser', videoUrl: studio.videoUrl, thumbnail: studio.thumbnail || originalPromo?.thumbnail } : originalPromo;
 
   const launchPromos = useMemo(() => {
     const filmMap = Object.fromEntries(films.map((f) => [f.slug, f]));
     const original = promos
-      .filter((item) => item.videoUrl)
+      .filter((item) => item.videoUrl && !isRetiredPromo(item))
       .map((item) => ({ ...item, film: filmMap[item.filmSlug] }))
       .sort((a, b) => (KIND_PRIORITY[a.kind] ?? 5) - (KIND_PRIORITY[b.kind] ?? 5));
     const uploads = original.filter(item => item.source === 'r2');
     const catalogue = original.filter(item => item.source !== 'r2');
-    return uniquePromos([...uploads, ...mergePromoSlots(catalogue, homeSlots.slice(1), 'Teaser')]);
+    return uniquePromos([...uploads, ...mergePromoSlots(catalogue, homeSlots.slice(1), 'Teaser')]).filter(item => !isRetiredPromo(item));
   }, [films, promos, homeSlots]);
 
   const safeIndex = launchPromos.length ? teaserIndex % launchPromos.length : 0;
@@ -345,10 +345,10 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
                 </>
               ) : (
                 <>
-                  {film && (
+                  {promo?.videoUrl && (
                     <span className="chip hero__desktop-chip">
                       <i aria-hidden="true" />
-                      Playing: {promo?.title}, {film.title}
+                      Playing: {promo?.title}{originalPromo && film?.title ? ', ' + film.title : ''}
                     </span>
                   )}
                   <button
@@ -364,7 +364,7 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
           </div>
         )}
 
-        {!launchPromos.length && film && (
+        {!launchPromos.length && promo?.videoUrl && (
           <motion.div className="hero__reel" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: delay + 0.8 }}>
             <span className="chip"><i aria-hidden="true" />Playing: {promo?.title}, {film.title}</span>
           </motion.div>

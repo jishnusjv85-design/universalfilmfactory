@@ -134,10 +134,23 @@ export function uniquePromos(promos) {
     return true;
   });
 }
-/** All public promo objects first, then existing catalogue and legacy numbered slots. */
+// Hide only the retired sample catalogue promos, not real R2 uploads.
+const retiredTitles = {
+  'coming soon': ['official teaser', 'release date announcement'],
+  'ninth reel': ['day 1 on set'],
+  'monsoon ledger': ['first look motion poster'],
+  'kalari nights': ['announcement video']
+};
+const normalizePromo = value => String(value || '').trim().toLowerCase().replace(/\s+/g,' ');
+export function isRetiredPromo(p, filmTitle = '') {
+  if (!p || p.source === 'r2') return false;
+  const film = normalizePromo(filmTitle || p.filmTitle || String(p.filmSlug || '').replaceAll('-', ' '));
+  return (retiredTitles[film] || []).includes(normalizePromo(p.title));
+}
+/** Public promo uploads and non-retired catalogue/numbered-slot promos. */
 export function useR2Promos(promos = []) {
   const slots = useR2Slots('promo', 6);
   const library = useR2Library();
-  const merged = mergePromoSlots(promos, slots);
-  return uniquePromos([...library,...merged]);
+  const merged = mergePromoSlots(promos.filter(p => !isRetiredPromo(p)), slots);
+  return uniquePromos([...library,...merged]).filter(p => !isRetiredPromo(p));
 }

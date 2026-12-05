@@ -71,6 +71,15 @@ const load = () => {
       db.applied.push('sardar-modi-v1');
       changed = true;
     }
+    if (!db.applied.includes('3k-v1')) {
+      const f = db.films.find((x) => x.slug === 'kalari-nights' || x.slug === '3k-krishna-kuchela-kamsa');
+      const sf = seed.films.find((x) => x.slug === '3k-krishna-kuchela-kamsa');
+      if (f && sf) {
+        for (const k of ['slug', 'title', 'poster', 'backdrop']) f[k] = sf[k];
+      }
+      db.applied.push('3k-v1');
+      changed = true;
+    }
     for (const sf of seed.films) {
       const f = db.films.find((x) => x.slug === sf.slug);
       if (!f) continue;

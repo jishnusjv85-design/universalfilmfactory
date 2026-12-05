@@ -64,8 +64,8 @@
       ]
     },
     {
-      "slug": "kalari-nights",
-      "title": "Kalari Nights",
+      "slug": "3k-krishna-kuchela-kamsa",
+      "title": "3K: Krishna Kuchela Kamsa",
       "tagline": "The oldest fight in Malabar is not over.",
       "synopsis": "Two rival kalari masters are forced to train the same student, the daughter of the man who betrayed them both.",
       "genre": ["Action", "Period"],
@@ -75,6 +75,8 @@
       "status": "announced",
       "prebookOpen": false,
       "palette": ["#4A1E0E", "#F08A4B"],
+      "poster": "/posters/3k-poster.webp",
+      "backdrop": "/posters/3k-backdrop.webp",
       "order": 4,
       "promos": [
         { "title": "Announcement video", "kind": "announcement", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg" }

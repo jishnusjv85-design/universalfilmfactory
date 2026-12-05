@@ -141,7 +141,8 @@ const retiredTitles = {
   'premadavanam': ['day 1 on set'],
   'monsoon ledger': ['first look motion poster'],
   'sardar modi': ['first look motion poster'],
-  'kalari nights': ['announcement video']
+  'kalari nights': ['announcement video'],
+  '3k: krishna kuchela kamsa': ['announcement video']
 };
 const normalizePromo = value => String(value || '').trim().toLowerCase().replace(/\s+/g,' ');
 export function isRetiredPromo(p, filmTitle = '') {

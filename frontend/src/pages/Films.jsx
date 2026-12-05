@@ -81,7 +81,7 @@ export function BookCard({ film }) {
   );
 }
 
-const RENAMED = { 'ninth-reel': 'premadavanam', 'monsoon-ledger': 'sardar-modi', 'the-last-ferry-to-beypore': 'coming-soon' };
+const RENAMED = { 'ninth-reel': 'premadavanam', 'monsoon-ledger': 'sardar-modi', 'kalari-nights': '3k-krishna-kuchela-kamsa', 'the-last-ferry-to-beypore': 'coming-soon' };
 
 export function FilmPage() {
   const { slug } = useParams();

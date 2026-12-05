@@ -717,8 +717,8 @@ tr:last-child td { border-bottom: 0; }
   scrollbar-color: var(--curtain) transparent;
 }
 .hero__title {
-  font-size: clamp(2.25rem, min(12vw, calc((100vh - 17rem) / 2.8)), 13.5rem);
-  font-size: clamp(2.25rem, min(12vw, calc((100svh - 17rem) / 2.8)), 13.5rem);
+  font-size: clamp(2.25rem, min(14vw, calc((100vh - 14rem) / 2.55)), 15rem);
+  font-size: clamp(2.25rem, min(14vw, calc((100svh - 14rem) / 2.55)), 15rem);
   margin-bottom: clamp(.75rem, 2.5vh, 1.75rem);
 }
 .hero__title .line:nth-child(2) { padding-left: .6em; }
@@ -730,8 +730,8 @@ tr:last-child td { border-bottom: 0; }
 @media (max-width: 899px) {
   .hero__stage { padding-top: 5.5rem; padding-bottom: 2.5rem; }
   .hero__title {
-    font-size: clamp(2rem, min(14vw, calc((100vh - 19rem) / 2.8)), 7rem);
-    font-size: clamp(2rem, min(14vw, calc((100svh - 19rem) / 2.8)), 7rem);
+    font-size: clamp(2rem, min(15vw, calc((100vh - 17rem) / 2.65)), 8rem);
+    font-size: clamp(2rem, min(15vw, calc((100svh - 17rem) / 2.65)), 8rem);
   }
   .hero__title .line:nth-child(2) { padding-left: .35em; }
 }
@@ -749,3 +749,17 @@ tr:last-child td { border-bottom: 0; }
   .hero__title .line:nth-child(2) { padding-left: .3em; }
   .hero__scrollcue { bottom: .25rem; }
 }
+
+/* Enlarge the studio title, then fit it to the measured free hero space.
+   Keep the teaser title, top controls and CTA layout unchanged. */
+.hero__copy {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.hero__copy > div {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin-top: auto;
+}
+.hero__studio .hero__title .line > span { white-space: nowrap; }

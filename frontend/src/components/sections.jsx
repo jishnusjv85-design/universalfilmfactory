@@ -73,6 +73,73 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
   const activeLaunch = launchPromos[safeIndex];
   const isLaunch = mode === 'launch' && Boolean(activeLaunch);
 
+  // Fit the larger Studio headline to the actual remaining grid row, rather
+  // than assuming a viewport width guarantees sufficient vertical space.
+  // Measurements use layout dimensions, unaffected by the entrance animation.
+  useLayoutEffect(() => {
+    const el = heroCopyRef.current;
+    if (!el) return;
+    let frame = 0;
+    let active = true;
+    const fit = () => {
+      frame = 0;
+      if (!active) return;
+      const studio = el.querySelector('.hero__studio');
+      const title = studio?.querySelector('.hero__title');
+      if (!title || !el.clientWidth || !el.clientHeight) return;
+      title.style.removeProperty('font-size');
+      const target = Math.floor(parseFloat(getComputedStyle(title).fontSize));
+      if (!Number.isFinite(target)) return;
+      const lines = [...title.querySelectorAll('.line')];
+      const fits = (size) => {
+        title.style.fontSize = size + 'px';
+        return studio.offsetHeight <= el.clientHeight - 8 && lines.every(line => {
+          const glyph = line.firstElementChild;
+          const style = getComputedStyle(line);
+          const available = line.clientWidth - parseFloat(style.paddingLeft || '0') - parseFloat(style.paddingRight || '0');
+          return !glyph || glyph.offsetWidth <= available - 2;
+        });
+      };
+      if (fits(target)) return;
+      // On an unusually short screen keep a readable minimum, with the
+      // existing internal-scroll fallback preserving access to every CTA.
+      let lo = Math.min(32, target);
+      let hi = target;
+      while (hi - lo > 1) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (fits(mid)) lo = mid;
+        else hi = mid;
+      }
+      title.style.fontSize = lo + 'px';
+    };
+    const schedule = () => {
+      if (!active || frame) return;
+      frame = requestAnimationFrame(fit);
+    };
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    const observe = () => {
+      observer?.disconnect();
+      observer?.observe(el);
+      const sub = el.querySelector('.hero__studio .hero__sub');
+      if (sub) observer?.observe(sub);
+      schedule();
+    };
+    const mutation = new MutationObserver(observe);
+    mutation.observe(el, { childList: true });
+    window.addEventListener('resize', schedule);
+    observe();
+    if (frame) cancelAnimationFrame(frame);
+    fit();
+    document.fonts?.ready.then(schedule);
+    return () => {
+      active = false;
+      if (frame) cancelAnimationFrame(frame);
+      observer?.disconnect();
+      mutation.disconnect();
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+
   // Let normal wheel scrolling reach Lenis unless the copy actually overflows.
   // Very short viewports retain access to all buttons using native inner scrolling.
   useEffect(() => {
@@ -368,6 +435,7 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
             ) : (
               <motion.div
                 key="studio-copy"
+                className="hero__studio"
                 initial={reduce ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={reduce ? undefined : { opacity: 0 }}

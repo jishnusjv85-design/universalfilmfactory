@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { STATUS, TYPE_LABEL, filmLine, inr } from '../lib/format.js';
 
 /* Reel mark: a film reel seen head-on */
@@ -34,14 +34,20 @@ const hash = (s = '') => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 
 const ARTS = ['sun', 'beams', 'arch'];
 
 /** Generated key art. Shows a real image on top when one is provided and loads. */
-export function Poster({ title, palette = ['#3a0d1c', '#f2c14e'], image, credit, wide = false, className = '' }) {
+export function Poster({ title, palette = ['#3a0d1c', '#f2c14e'], image, video, credit, wide = false, className = '' }) {
   const [broken, setBroken] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const reduce = useReducedMotion();
   const art = ARTS[hash(title) % ARTS.length];
+  const showVideo = video && !videoFailed && !reduce;
   return (
     <div className={`poster ${wide ? 'poster--wide' : ''} ${className}`} style={{ '--p1': palette[0], '--p2': palette[1] }}>
       <div className={`poster__art poster__art--${art}`} />
       {image && !broken && <img src={image} alt="" loading="lazy" onError={() => setBroken(true)} />}
-      {(!image || broken) && (
+      {showVideo && (
+        <video className="poster__video" src={video} poster={image} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} onError={() => setVideoFailed(true)} />
+      )}
+      {(!image || broken) && !showVideo && (
         <>
           <span className="poster__mark">Universal Cinema Factory</span>
           <span className="poster__title">{title}</span>
@@ -65,7 +71,7 @@ export function FilmCard({ film }) {
   return (
     <Link to={`/films/${film.slug}`} className="film-card">
       <div className="film-card__poster">
-        <Poster title={film.title} palette={film.palette} image={film.poster} credit={film.genre?.join(' / ')} />
+        <Poster title={film.title} palette={film.palette} image={film.poster} video={film.posterVideo} credit={film.genre?.join(' / ')} />
         {!film.comingSoon && <StatusChip status={film.status} />}
       </div>
       <div>

@@ -41,6 +41,8 @@ const filmSchema = new Schema(
     prebookLimit: { type: Number, default: 0 }, // 0 = unlimited bookings
     poster: String,
     backdrop: String,
+    posterVideo: String, // optional muted loop shown in the card
+    backdropVideo: String, // optional muted loop behind the film page title
     palette: [String], // two colours used for the generated poster when no image is set
     promos: [{ title: String, videoUrl: String, thumbnail: String, kind: { type: String, default: 'teaser' } }],
     featured: { type: Boolean, default: false },

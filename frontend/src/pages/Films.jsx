@@ -81,7 +81,7 @@ export function BookCard({ film }) {
   );
 }
 
-const RENAMED = { 'ninth-reel': 'premadavanam', 'monsoon-ledger': 'sardar-modi', 'kalari-nights': '3k-krishna-kuchela-kamsa', 'the-last-ferry-to-beypore': 'coming-soon' };
+const RENAMED = { 'ninth-reel': 'premadavanam', 'monsoon-ledger': 'sardar-modi', 'kalari-nights': '3k-krishna-kuchela-kamsa', 'the-last-ferry-to-beypore': 'amma-return', 'coming-soon': 'amma-return' };
 
 export function FilmPage() {
   const { slug } = useParams();
@@ -102,7 +102,7 @@ function FilmDetail({ slug }) {
   return (
     <>
       <section className="film-hero">
-        <div className="film-hero__bg"><Poster title={film.title} palette={film.palette} image={film.backdrop} /></div>
+        <div className="film-hero__bg"><Poster title={film.title} palette={film.palette} image={film.backdrop} video={film.backdropVideo} /></div>
         <div className="wrap">
           <StatusChip status={film.status} />
           <h1>{film.title}</h1>

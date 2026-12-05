@@ -1,47 +1,75 @@
 {
   "films": [
     {
-      "slug": "coming-soon",
-      "title": "Coming Soon",
+      "slug": "amma-return",
+      "title": "Amma Return",
       "tagline": "One crossing. Forty years of silence.",
       "synopsis": "An old ferryman on the Chaliyar river agrees to make one final night crossing for a stranger who knows the secret he buried the year the uru shipyard burned.",
-      "genre": ["Real life story"],
+      "genre": [
+        "Real life story"
+      ],
       "language": "Malayalam",
       "director": "Director name",
-      "cast": ["Lead actor", "Lead actress", "Supporting cast"],
+      "cast": [
+        "Lead actor",
+        "Lead actress",
+        "Supporting cast"
+      ],
       "status": "release_confirmed",
       "releaseDate": "2027-04-14T00:00:00.000Z",
       "statusLine": "Launching tomorrow",
-      "comingSoon": true,
-      "poster": "/brand/coming-soon-poster.webp",
-      "backdrop": "/brand/coming-soon-backdrop.webp",
+      "comingSoon": false,
+      "poster": "/posters/amma-return-poster.webp",
+      "backdrop": "/posters/amma-return-backdrop.webp",
       "prebookOpen": true,
-      "palette": ["#0E3B43", "#E8A33D"],
+      "palette": [
+        "#0E3B43",
+        "#E8A33D"
+      ],
       "featured": true,
       "order": 1,
       "promos": [
-        { "title": "Official teaser", "kind": "teaser", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg" },
-        { "title": "Release date announcement", "kind": "announcement", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg" }
-      ]
+        {
+          "title": "Teaser",
+          "kind": "teaser",
+          "videoUrl": "/videos/amma-return-teaser.mp4",
+          "thumbnail": "/posters/amma-return-backdrop.webp"
+        }
+      ],
+      "posterVideo": "/videos/amma-return-card.mp4",
+      "backdropVideo": "/videos/amma-return-teaser.mp4"
     },
     {
       "slug": "premadavanam",
       "title": "Premadavanam",
       "tagline": "Someone is editing the town's memory.",
       "synopsis": "A projectionist restoring a lost 1970s print discovers the missing reel shows a crime the whole town swears never happened.",
-      "genre": ["Thriller"],
+      "genre": [
+        "Thriller"
+      ],
       "language": "Malayalam",
       "director": "Pavanan Thandasery",
-      "cast": ["Lead actor", "Lead actress"],
+      "cast": [
+        "Lead actor",
+        "Lead actress"
+      ],
       "status": "shooting",
       "prebookOpen": true,
-      "palette": ["#3A0D1C", "#F2C14E"],
+      "palette": [
+        "#3A0D1C",
+        "#F2C14E"
+      ],
       "poster": "/posters/premadavanam-poster.webp",
       "backdrop": "/posters/premadavanam-backdrop.webp",
       "featured": true,
       "order": 2,
       "promos": [
-        { "title": "Day 1 on set", "kind": "making", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/TearsOfSteel.jpg" }
+        {
+          "title": "Day 1 on set",
+          "kind": "making",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+          "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/TearsOfSteel.jpg"
+        }
       ]
     },
     {
@@ -49,18 +77,32 @@
       "title": "Sardar Modi",
       "tagline": "Every account gets settled when the rains come.",
       "synopsis": "A small-town bank clerk finds a ledger that balances only if three powerful men are dead before the monsoon ends.",
-      "genre": ["Crime", "Drama"],
+      "genre": [
+        "Crime",
+        "Drama"
+      ],
       "language": "Malayalam",
       "director": "Director name",
-      "cast": ["Lead actor", "Supporting cast"],
+      "cast": [
+        "Lead actor",
+        "Supporting cast"
+      ],
       "status": "post_production",
       "prebookOpen": true,
-      "palette": ["#1B2A3A", "#9FC4C9"],
+      "palette": [
+        "#1B2A3A",
+        "#9FC4C9"
+      ],
       "poster": "/posters/sardar-modi-poster.webp",
       "backdrop": "/posters/sardar-modi-backdrop.webp",
       "order": 3,
       "promos": [
-        { "title": "First look motion poster", "kind": "first-look", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg" }
+        {
+          "title": "First look motion poster",
+          "kind": "first-look",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+          "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg"
+        }
       ]
     },
     {
@@ -68,54 +110,305 @@
       "title": "3K: Krishna Kuchela Kamsa",
       "tagline": "The oldest fight in Malabar is not over.",
       "synopsis": "Two rival kalari masters are forced to train the same student, the daughter of the man who betrayed them both.",
-      "genre": ["Action", "Period"],
+      "genre": [
+        "Action",
+        "Period"
+      ],
       "language": "Malayalam",
       "director": "Director name",
-      "cast": ["To be announced"],
+      "cast": [
+        "To be announced"
+      ],
       "status": "announced",
       "prebookOpen": false,
-      "palette": ["#4A1E0E", "#F08A4B"],
+      "palette": [
+        "#4A1E0E",
+        "#F08A4B"
+      ],
       "poster": "/posters/3k-poster.webp",
       "backdrop": "/posters/3k-backdrop.webp",
       "order": 4,
       "promos": [
-        { "title": "Announcement video", "kind": "announcement", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg" }
+        {
+          "title": "Announcement video",
+          "kind": "announcement",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+          "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg"
+        }
       ]
     }
   ],
   "content": [
-    { "slug": "tea-shop-at-4am", "title": "Tea Shop at 4 AM", "type": "short", "synopsis": "Night-shift workers, one kettle, and the story none of them tell out loud.", "genre": ["Slice of life"], "duration": "14 min", "year": 2025, "palette": ["#2B1B12", "#D9A066"], "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerJoyrides.jpg", "order": 1 },
-    { "slug": "paper-boats", "title": "Paper Boats", "type": "short", "synopsis": "Two cousins race paper boats down a flooded lane and grow up in one afternoon.", "genre": ["Family"], "duration": "11 min", "year": 2024, "palette": ["#12333F", "#7FD1D9"], "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerFun.jpg", "order": 2 },
-    { "slug": "signal-lost", "title": "Signal Lost", "type": "short", "synopsis": "A lighthouse radio picks up a call from a boat that sank in 1994.", "genre": ["Mystery"], "duration": "17 min", "year": 2025, "palette": ["#101828", "#C7D2FE"], "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerMeltdowns.jpg", "order": 3 },
-    { "slug": "salt-and-saffron", "title": "Salt & Saffron", "type": "film", "synopsis": "A Kerala biryani cook and a Mumbai food critic spend one Ramadan night proving each other wrong.", "genre": ["Comedy", "Romance"], "duration": "2 h 08 min", "year": 2023, "palette": ["#5B1A1A", "#F4B942"], "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg", "order": 4 },
-    { "slug": "night-bus-to-wayanad", "title": "Night Bus to Wayanad", "type": "film", "synopsis": "Nine passengers, one hairpin road and a driver who refuses to stop.", "genre": ["Thriller"], "duration": "1 h 54 min", "year": 2024, "palette": ["#0F2A1D", "#9BE564"], "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/SubaruOutbackOnStreetAndDirt.jpg", "order": 5 },
-    { "slug": "malabar-files", "title": "Malabar Files", "type": "series", "synopsis": "A retired constable and a true-crime podcaster reopen six cases the police closed too fast.", "genre": ["Crime", "Investigation"], "duration": "6 episodes", "year": 2026, "episodeCount": 6, "palette": ["#1E1B3A", "#E879F9"], "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/WeAreGoingOnBullrun.jpg", "order": 6,
+    {
+      "slug": "tea-shop-at-4am",
+      "title": "Tea Shop at 4 AM",
+      "type": "short",
+      "synopsis": "Night-shift workers, one kettle, and the story none of them tell out loud.",
+      "genre": [
+        "Slice of life"
+      ],
+      "duration": "14 min",
+      "year": 2025,
+      "palette": [
+        "#2B1B12",
+        "#D9A066"
+      ],
+      "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerJoyrides.jpg",
+      "order": 1
+    },
+    {
+      "slug": "paper-boats",
+      "title": "Paper Boats",
+      "type": "short",
+      "synopsis": "Two cousins race paper boats down a flooded lane and grow up in one afternoon.",
+      "genre": [
+        "Family"
+      ],
+      "duration": "11 min",
+      "year": 2024,
+      "palette": [
+        "#12333F",
+        "#7FD1D9"
+      ],
+      "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerFun.jpg",
+      "order": 2
+    },
+    {
+      "slug": "signal-lost",
+      "title": "Signal Lost",
+      "type": "short",
+      "synopsis": "A lighthouse radio picks up a call from a boat that sank in 1994.",
+      "genre": [
+        "Mystery"
+      ],
+      "duration": "17 min",
+      "year": 2025,
+      "palette": [
+        "#101828",
+        "#C7D2FE"
+      ],
+      "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerMeltdowns.jpg",
+      "order": 3
+    },
+    {
+      "slug": "salt-and-saffron",
+      "title": "Salt & Saffron",
+      "type": "film",
+      "synopsis": "A Kerala biryani cook and a Mumbai food critic spend one Ramadan night proving each other wrong.",
+      "genre": [
+        "Comedy",
+        "Romance"
+      ],
+      "duration": "2 h 08 min",
+      "year": 2023,
+      "palette": [
+        "#5B1A1A",
+        "#F4B942"
+      ],
+      "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
+      "order": 4
+    },
+    {
+      "slug": "night-bus-to-wayanad",
+      "title": "Night Bus to Wayanad",
+      "type": "film",
+      "synopsis": "Nine passengers, one hairpin road and a driver who refuses to stop.",
+      "genre": [
+        "Thriller"
+      ],
+      "duration": "1 h 54 min",
+      "year": 2024,
+      "palette": [
+        "#0F2A1D",
+        "#9BE564"
+      ],
+      "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/SubaruOutbackOnStreetAndDirt.jpg",
+      "order": 5
+    },
+    {
+      "slug": "malabar-files",
+      "title": "Malabar Files",
+      "type": "series",
+      "synopsis": "A retired constable and a true-crime podcaster reopen six cases the police closed too fast.",
+      "genre": [
+        "Crime",
+        "Investigation"
+      ],
+      "duration": "6 episodes",
+      "year": 2026,
+      "episodeCount": 6,
+      "palette": [
+        "#1E1B3A",
+        "#E879F9"
+      ],
+      "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/WeAreGoingOnBullrun.jpg",
+      "order": 6,
       "episodes": [
-        { "number": 1, "title": "The well at Feroke", "duration": "38 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" },
-        { "number": 2, "title": "Mangrove", "duration": "41 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" },
-        { "number": 3, "title": "Second shift", "duration": "36 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" },
-        { "number": 4, "title": "Halwa Street", "duration": "40 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
-        { "number": 5, "title": "Low tide", "duration": "39 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" },
-        { "number": 6, "title": "Closing the file", "duration": "47 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" }
-      ] },
-    { "slug": "hostel-room-14", "title": "Hostel Room 14", "type": "series", "synopsis": "Four engineering students, one cursed room and a final year that will not end.", "genre": ["Comedy", "Horror"], "duration": "5 episodes", "year": 2025, "episodeCount": 5, "palette": ["#2A2A0E", "#E3E36A"], "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4", "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/WhatCarCanYouGetForAGrand.jpg", "order": 7,
+        {
+          "number": 1,
+          "title": "The well at Feroke",
+          "duration": "38 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+        },
+        {
+          "number": 2,
+          "title": "Mangrove",
+          "duration": "41 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
+        },
+        {
+          "number": 3,
+          "title": "Second shift",
+          "duration": "36 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+        },
+        {
+          "number": 4,
+          "title": "Halwa Street",
+          "duration": "40 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+        },
+        {
+          "number": 5,
+          "title": "Low tide",
+          "duration": "39 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+        },
+        {
+          "number": 6,
+          "title": "Closing the file",
+          "duration": "47 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
+        }
+      ]
+    },
+    {
+      "slug": "hostel-room-14",
+      "title": "Hostel Room 14",
+      "type": "series",
+      "synopsis": "Four engineering students, one cursed room and a final year that will not end.",
+      "genre": [
+        "Comedy",
+        "Horror"
+      ],
+      "duration": "5 episodes",
+      "year": 2025,
+      "episodeCount": 5,
+      "palette": [
+        "#2A2A0E",
+        "#E3E36A"
+      ],
+      "trailerUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4",
+      "thumbnail": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/WhatCarCanYouGetForAGrand.jpg",
+      "order": 7,
       "episodes": [
-        { "number": 1, "title": "Allotment", "duration": "28 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" },
-        { "number": 2, "title": "Lights out at 11", "duration": "31 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4" },
-        { "number": 3, "title": "The senior", "duration": "29 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
-        { "number": 4, "title": "Exam week", "duration": "30 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" },
-        { "number": 5, "title": "Vacate", "duration": "35 min", "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4" }
-      ] }
+        {
+          "number": 1,
+          "title": "Allotment",
+          "duration": "28 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+        },
+        {
+          "number": 2,
+          "title": "Lights out at 11",
+          "duration": "31 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"
+        },
+        {
+          "number": 3,
+          "title": "The senior",
+          "duration": "29 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+        },
+        {
+          "number": 4,
+          "title": "Exam week",
+          "duration": "30 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+        },
+        {
+          "number": 5,
+          "title": "Vacate",
+          "duration": "35 min",
+          "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4"
+        }
+      ]
+    }
   ],
   "gallery": [
-    { "title": "First clap", "caption": "The muhurtham shot of our first feature.", "year": 2012, "category": "on-set", "image": "https://picsum.photos/seed/ucf-clap/900/1200?grayscale" },
-    { "title": "Night unit, Beypore", "caption": "Lighting the river for a four-night schedule.", "year": 2025, "category": "on-set", "image": "https://picsum.photos/seed/ucf-river/1200/800?grayscale" },
-    { "title": "Premiere in Kerala", "caption": "Opening night, house full.", "year": 2023, "category": "premiere", "image": "https://picsum.photos/seed/ucf-premiere/900/900?grayscale" },
-    { "title": "Edit suite", "caption": "Where the ninth reel gets cut.", "year": 2026, "category": "behind-the-scenes", "image": "https://picsum.photos/seed/ucf-edit/1200/800?grayscale" },
-    { "title": "State award night", "caption": "Our crew on stage.", "year": 2019, "category": "awards", "image": "https://picsum.photos/seed/ucf-award/900/1200?grayscale" },
-    { "title": "Location scout", "caption": "Searching the ghats for Night Bus.", "year": 2024, "category": "on-set", "image": "https://picsum.photos/seed/ucf-ghats/1200/900?grayscale" },
-    { "title": "Dubbing day", "caption": "Voices for Salt & Saffron.", "year": 2023, "category": "behind-the-scenes", "image": "https://picsum.photos/seed/ucf-dub/900/1100?grayscale" },
-    { "title": "The old studio", "caption": "Our first office above a printing press.", "year": 2010, "category": "history", "image": "https://picsum.photos/seed/ucf-studio/1200/800?grayscale" },
-    { "title": "Crew photo", "caption": "Wrap day, 120 people.", "year": 2021, "category": "on-set", "image": "https://picsum.photos/seed/ucf-crew/1200/800?grayscale" }
+    {
+      "title": "First clap",
+      "caption": "The muhurtham shot of our first feature.",
+      "year": 2012,
+      "category": "on-set",
+      "image": "https://picsum.photos/seed/ucf-clap/900/1200?grayscale"
+    },
+    {
+      "title": "Night unit, Beypore",
+      "caption": "Lighting the river for a four-night schedule.",
+      "year": 2025,
+      "category": "on-set",
+      "image": "https://picsum.photos/seed/ucf-river/1200/800?grayscale"
+    },
+    {
+      "title": "Premiere in Kerala",
+      "caption": "Opening night, house full.",
+      "year": 2023,
+      "category": "premiere",
+      "image": "https://picsum.photos/seed/ucf-premiere/900/900?grayscale"
+    },
+    {
+      "title": "Edit suite",
+      "caption": "Where the ninth reel gets cut.",
+      "year": 2026,
+      "category": "behind-the-scenes",
+      "image": "https://picsum.photos/seed/ucf-edit/1200/800?grayscale"
+    },
+    {
+      "title": "State award night",
+      "caption": "Our crew on stage.",
+      "year": 2019,
+      "category": "awards",
+      "image": "https://picsum.photos/seed/ucf-award/900/1200?grayscale"
+    },
+    {
+      "title": "Location scout",
+      "caption": "Searching the ghats for Night Bus.",
+      "year": 2024,
+      "category": "on-set",
+      "image": "https://picsum.photos/seed/ucf-ghats/1200/900?grayscale"
+    },
+    {
+      "title": "Dubbing day",
+      "caption": "Voices for Salt & Saffron.",
+      "year": 2023,
+      "category": "behind-the-scenes",
+      "image": "https://picsum.photos/seed/ucf-dub/900/1100?grayscale"
+    },
+    {
+      "title": "The old studio",
+      "caption": "Our first office above a printing press.",
+      "year": 2010,
+      "category": "history",
+      "image": "https://picsum.photos/seed/ucf-studio/1200/800?grayscale"
+    },
+    {
+      "title": "Crew photo",
+      "caption": "Wrap day, 120 people.",
+      "year": 2021,
+      "category": "on-set",
+      "image": "https://picsum.photos/seed/ucf-crew/1200/800?grayscale"
+    }
   ]
 }

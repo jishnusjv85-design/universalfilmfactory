@@ -80,6 +80,15 @@ const load = () => {
       db.applied.push('3k-v1');
       changed = true;
     }
+    if (!db.applied.includes('amma-return-v1')) {
+      const f = db.films.find((x) => ['the-last-ferry-to-beypore', 'coming-soon', 'amma-return'].includes(x.slug));
+      const sf = seed.films.find((x) => x.slug === 'amma-return');
+      if (f && sf) {
+        for (const k of ['slug', 'title', 'comingSoon', 'poster', 'backdrop', 'posterVideo', 'backdropVideo', 'promos', 'statusLine']) f[k] = sf[k];
+      }
+      db.applied.push('amma-return-v1');
+      changed = true;
+    }
     for (const sf of seed.films) {
       const f = db.films.find((x) => x.slug === sf.slug);
       if (!f) continue;

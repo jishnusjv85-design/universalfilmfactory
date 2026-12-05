@@ -46,6 +46,7 @@ const filmSchema = new Schema(
     palette: [String], // two colours used for the generated poster when no image is set
     promos: [{ title: String, videoUrl: String, thumbnail: String, kind: { type: String, default: 'teaser' } }],
     featured: { type: Boolean, default: false },
+    heroFirst: { type: Boolean, default: false }, // home hero: play this film's teaser right after the Studio video
     order: { type: Number, default: 0 },
   },
   opts

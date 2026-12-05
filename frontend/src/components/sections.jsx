@@ -55,7 +55,8 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
   const copyO = useTransform(p, [0.45, 0.95], [1, 0]);
   const homeSlots = useR2Slots('home', ['main-teaser', '01', '02', '03', '04']);
   const studio = homeSlots[0];
-  const originalPromo = film?.promos?.find(item => !isRetiredPromo(item, film.title));
+  // A film pinned to follow the Studio video never takes over the Studio slot itself
+  const originalPromo = film?.heroFirst ? undefined : film?.promos?.find(item => !isRetiredPromo(item, film.title));
   const promo = studio?.videoUrl ? { ...originalPromo, title: originalPromo?.title || 'Main teaser', videoUrl: studio.videoUrl, thumbnail: studio.thumbnail || originalPromo?.thumbnail } : originalPromo;
 
   const launchPromos = useMemo(() => {
@@ -64,9 +65,12 @@ export function Hero({ film, films = [], promos = [], onPlayPromo, paused = fals
       .filter((item) => item.videoUrl && !isRetiredPromo(item))
       .map((item) => ({ ...item, film: filmMap[item.filmSlug] }))
       .sort((a, b) => (KIND_PRIORITY[a.kind] ?? 5) - (KIND_PRIORITY[b.kind] ?? 5));
-    const uploads = original.filter(item => item.source === 'r2');
-    const catalogue = original.filter(item => item.source !== 'r2');
-    return uniquePromos([...uploads, ...mergePromoSlots(catalogue, homeSlots.slice(1), 'Teaser')]).filter(item => !isRetiredPromo(item));
+    // Films marked heroFirst play straight after the Studio video, ahead of everything else
+    const pinned = original.filter(item => item.film?.heroFirst);
+    const rest = original.filter(item => !item.film?.heroFirst);
+    const uploads = rest.filter(item => item.source === 'r2');
+    const catalogue = rest.filter(item => item.source !== 'r2');
+    return uniquePromos([...pinned, ...uploads, ...mergePromoSlots(catalogue, homeSlots.slice(1), 'Teaser')]).filter(item => !isRetiredPromo(item));
   }, [films, promos, homeSlots]);
 
   const safeIndex = launchPromos.length ? teaserIndex % launchPromos.length : 0;

@@ -14,7 +14,7 @@ const FILM_FIELDS = [
   ['language', 'Language'], ['status', 'Stage', 'select', Object.keys(STATUS)], ['releaseDate', 'Release date', 'date'], ['statusLine', 'Status line (optional, replaces "In theatres <date>"), e.g. Launching tomorrow'],
   ['comingSoon', 'Show a full-screen Coming Soon page instead of the film page', 'check'], ['launchAt', 'Launch date and time (optional, shows a countdown)', 'datetime'],
   ['prebookOpen', 'Pre-booking open', 'check'], ['prebookLimit', 'Booking limit (0 = no limit)', 'number'],
-  ['featured', 'Show in the home page hero', 'check'], ['order', 'Sort order', 'number'],
+  ['featured', 'Show in the home page hero', 'check'], ['heroFirst', "Home hero: play this film's teaser right after the Studio video", 'check'], ['order', 'Sort order', 'number'],
   ['palette', 'Poster colours', 'colors'], ['poster', 'Poster image URL'], ['backdrop', 'Backdrop image URL'], ['posterVideo', 'Card video URL (optional, plays muted on a loop)'], ['backdropVideo', 'Film page background video URL (optional)'],
   ['promos', 'Promo videos, one per line: title | video URL | thumbnail URL', 'lines', ['title', 'videoUrl', 'thumbnail']],
 ];

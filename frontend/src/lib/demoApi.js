@@ -89,6 +89,12 @@ const load = () => {
       db.applied.push('amma-return-v1');
       changed = true;
     }
+    if (!db.applied.includes('amma-hero-v1')) {
+      const f = db.films.find((x) => x.slug === 'amma-return');
+      if (f) f.heroFirst = true;
+      db.applied.push('amma-hero-v1');
+      changed = true;
+    }
     for (const sf of seed.films) {
       const f = db.films.find((x) => x.slug === sf.slug);
       if (!f) continue;

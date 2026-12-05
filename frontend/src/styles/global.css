@@ -191,7 +191,7 @@ p { margin: 0 0 1em; max-width: 62ch; }
 @media (min-width: 900px) { .hero__desktop-chip { display: inline-flex; } }
 .hero__launch { display: grid; gap: 1rem; }
 .hero__launch-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.hero__launch-title { font-size: clamp(2.8rem, 8.8vw, 7.6rem); font-weight: 900; line-height: 0.86; text-transform: uppercase; letter-spacing: -0.005em; margin: 0; max-width: 14ch; }
+.hero__launch-title { font-size: clamp(1.4rem, 4.4vw, 3.8rem); font-weight: 900; line-height: 0.86; text-transform: uppercase; letter-spacing: -0.005em; margin: 0; max-width: 14ch; }
 .hero__queue { display: flex; gap: 0.65rem; overflow-x: auto; padding-bottom: 0.25rem; margin-top: 0.5rem; scrollbar-width: thin; scrollbar-color: var(--curtain) transparent; }
 .hero__qitem { position: relative; overflow: hidden; flex: 0 0 auto; min-width: 180px; max-width: 230px; display: flex; align-items: center; gap: 0.65rem; text-align: left; padding: 0.6rem 0.8rem 0.72rem; border-radius: 8px; border: 1px solid var(--light-faint); background: rgba(18, 3, 7, 0.72); backdrop-filter: blur(10px); transition: border-color 0.25s var(--ease), background 0.25s var(--ease); }
 .hero__qitem:hover { border-color: rgba(255, 241, 220, 0.4); }

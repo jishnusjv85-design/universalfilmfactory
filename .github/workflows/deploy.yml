@@ -1,0 +1,91 @@
+# CI/CD for universalcinemafactory.com
+#   Every push / pull request: lint + build the frontend, install + load the backend.
+#   Push to main (checks passed): deploy that exact commit to the server.
+#
+# The server login is a restricted user: its key can only run
+#   "deploy <commit-sha>"  ->  /usr/local/bin/ucf-deploy on the server,
+# which pulls the commit, rebuilds what changed, runs new backend/src/apply*.js
+# database scripts (with a backup first), and rolls back if the API is unhealthy.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions):
+#   DEPLOY_HOST     server IP or hostname
+#   DEPLOY_SSH_KEY  private key for the "ucfdeploy" user
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lint (undefined names / components)
+        run: |
+          npm i --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/lint" eslint@9 eslint-plugin-react@7 globals@15
+          cp .github/eslint.config.mjs "$RUNNER_TEMP/lint/eslint.config.mjs"
+          NODE_PATH="$RUNNER_TEMP/lint/node_modules" "$RUNNER_TEMP/lint/node_modules/.bin/eslint" \
+            -c "$RUNNER_TEMP/lint/eslint.config.mjs" frontend/src backend/src frontend/scripts
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_API_URL: https://universalcinemafactory.com
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          test -f dist/index.html
+
+      - name: Backend loads
+        working-directory: backend
+        run: |
+          npm ci --omit=dev --no-audit --no-fund
+          node -e "import('./src/app.js').then(() => { console.log('backend app loads'); process.exit(0) }).catch(e => { console.error(e); process.exit(1) })"
+
+  deploy:
+    name: Deploy to server
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Deploy ${{ github.sha }}
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::warning::DEPLOY_HOST / DEPLOY_SSH_KEY secrets are not set; skipping deploy."
+            exit 0
+          fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          # Pinned host key of the server (public); stops a man-in-the-middle from receiving the deploy
+          echo "$DEPLOY_HOST ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEU6sGY+OmgutEBTkVih75DXxky67r07Vju/HoD9oeqF" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            "ucfdeploy@$DEPLOY_HOST" "deploy $GITHUB_SHA"
+
+      - name: Check the live site
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS https://universalcinemafactory.com/api/health && curl -fsS -o /dev/null https://universalcinemafactory.com/; then
+              echo; echo "live site OK"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::live site check failed"; exit 1

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { usePricing } from '../lib/usePricing.js';
 import { STAGES, STATUS, canPrebook, inr, longDate } from '../lib/format.js';
@@ -81,8 +81,15 @@ export function BookCard({ film }) {
   );
 }
 
+const RENAMED = { 'ninth-reel': 'premadavanam', 'the-last-ferry-to-beypore': 'coming-soon' };
+
 export function FilmPage() {
   const { slug } = useParams();
+  if (RENAMED[slug]) return <Navigate to={`/films/${RENAMED[slug]}`} replace />;
+  return <FilmDetail slug={slug} />;
+}
+
+function FilmDetail({ slug }) {
   const [film, setFilm] = useState(null);
   const [error, setError] = useState('');
   const [video, setVideo] = useState(null);

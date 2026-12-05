@@ -138,6 +138,7 @@ export function uniquePromos(promos) {
 const retiredTitles = {
   'coming soon': ['official teaser', 'release date announcement'],
   'ninth reel': ['day 1 on set'],
+  'premadavanam': ['day 1 on set'],
   'monsoon ledger': ['first look motion poster'],
   'kalari nights': ['announcement video']
 };

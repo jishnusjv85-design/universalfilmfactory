@@ -25,17 +25,19 @@
       ]
     },
     {
-      "slug": "ninth-reel",
-      "title": "Ninth Reel",
+      "slug": "premadavanam",
+      "title": "Premadavanam",
       "tagline": "Someone is editing the town's memory.",
       "synopsis": "A projectionist restoring a lost 1970s print discovers the missing reel shows a crime the whole town swears never happened.",
       "genre": ["Thriller"],
       "language": "Malayalam",
-      "director": "Director name",
+      "director": "Pavanan Thandasery",
       "cast": ["Lead actor", "Lead actress"],
       "status": "shooting",
       "prebookOpen": true,
       "palette": ["#3A0D1C", "#F2C14E"],
+      "poster": "/posters/premadavanam-poster.webp",
+      "backdrop": "/posters/premadavanam-backdrop.webp",
       "featured": true,
       "order": 2,
       "promos": [

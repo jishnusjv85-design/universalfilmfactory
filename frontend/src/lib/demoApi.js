@@ -53,6 +53,15 @@ const load = () => {
       db.applied.push('coming-soon-v2');
       changed = true;
     }
+    if (!db.applied.includes('premadavanam-v1')) {
+      const f = db.films.find((x) => x.slug === 'ninth-reel' || x.slug === 'premadavanam');
+      const sf = seed.films.find((x) => x.slug === 'premadavanam');
+      if (f && sf) {
+        for (const k of ['slug', 'title', 'director', 'poster', 'backdrop']) f[k] = sf[k];
+      }
+      db.applied.push('premadavanam-v1');
+      changed = true;
+    }
     for (const sf of seed.films) {
       const f = db.films.find((x) => x.slug === sf.slug);
       if (!f) continue;

@@ -10,13 +10,14 @@ export const WhatsAppIcon = () => (
 );
 
 /**
- * Pay on WhatsApp, then enter the 6-digit code the studio sends back.
+ * Pay on the site with Razorpay when onPayOnline is given; otherwise pay on WhatsApp
+ * and enter the 6-digit code the studio sends back. Codes work either way.
  * Used for UCF Play titles and every pre-booking step.
  *  - amount: rupees shown on the WhatsApp button (omit for "I have a code" only)
  *  - onRedeem(code): resolves on success, throws Error(message) on a bad code
  *  - signInFirst: show a sign-in button instead of the code box
  */
-export default function PayCodeModal({ open, onClose, amount, heading, steps, message, whatsapp, onRedeem, codeLabel = 'Already have a code?', signInFirst, onSignIn }) {
+export default function PayCodeModal({ open, onClose, amount, heading, steps, message, whatsapp, onRedeem, codeLabel = 'Already have a code?', signInFirst, onSignIn, onPayOnline, payLabel, testPayments }) {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,7 +45,13 @@ export default function PayCodeModal({ open, onClose, amount, heading, steps, me
         <ol className="unlock__steps">
           {steps.map((s) => <li key={s}>{s}</li>)}
         </ol>
-        {amount != null && (
+        {amount != null && onPayOnline && (
+          <>
+            <button className="btn btn--bulb btn--block" onClick={onPayOnline}>{payLabel || `Pay ${inr(amount)}`}</button>
+            {testPayments && <p className="muted" style={{ margin: 0, fontSize: 'var(--t-sm)' }}>Test mode. No real money is charged.</p>}
+          </>
+        )}
+        {amount != null && !onPayOnline && (
           <a className="btn btn--whatsapp btn--block" href={whatsappLink(whatsapp, message)} target="_blank" rel="noopener noreferrer">
             <WhatsAppIcon />
             Pay {inr(amount)} on WhatsApp

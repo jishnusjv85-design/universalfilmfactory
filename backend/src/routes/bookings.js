@@ -3,6 +3,7 @@ import { config, bookingTotal } from '../config.js';
 import rateLimit from 'express-rate-limit';
 import { Booking, Content, Film, Payment, Purchase, WatchCode } from '../models/index.js';
 import { ah, requireAuth } from '../middleware/auth.js';
+import { playPrice } from '../services/pricing.js';
 import { bookingRef, createOrder, ticketCode } from '../services/payments.js';
 
 const r = Router();
@@ -36,6 +37,7 @@ r.post('/bookings', ah(async (req, res) => {
   let booking = await Booking.findOne({ user: req.user.id, film: film.id, status: 'pending' });
   if (!booking) booking = await Booking.create({ user: req.user.id, film: film.id, reference: bookingRef() });
 
+  const name = film.comingSoon ? 'Upcoming film' : film.title; // a film kept under wraps is never named
   const amount = full ? bookingTotal() : config.pricing.reservation;
   const order = await createOrder({
     user: req.user,
@@ -43,8 +45,8 @@ r.post('/bookings', ah(async (req, res) => {
     refId: booking.id,
     amount,
     description: full
-      ? `${film.title} — full pre-booking (${config.pricing.ticketsPerBooking} tickets)`
-      : `${film.title} — reservation`,
+      ? `${name} — full pre-booking (${config.pricing.ticketsPerBooking} tickets)`
+      : `${name} — reservation`,
   });
   res.status(201).json({ booking, order });
 }));
@@ -153,7 +155,7 @@ r.post('/content/:slug/purchase', ah(async (req, res) => {
   const existing = await Purchase.findOne({ user: req.user.id, content: c.id });
   if (existing && (!existing.expiresAt || existing.expiresAt > new Date()))
     return res.status(409).json({ error: 'You already own this title.' });
-  const amount = config.pricing.content[c.type];
+  const amount = await playPrice();
   const order = await createOrder({
     user: req.user,
     purpose: 'content',

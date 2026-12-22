@@ -1,4 +1,4 @@
-// End-to-end check of the whole money flow against a running API in PAYMENT_MODE=mock.
+// End-to-end check of the whole money flow against a running API in PAYMENT_MODE=mock with ALLOW_MOCK_PAYMENTS=true.
 // Usage: API=http://localhost:4000 ADMIN_EMAIL=you@x.com ADMIN_PASSWORD=... node smoke-test.mjs
 // (Run `npm run seed` first, and promote ADMIN_EMAIL with `npm run make-admin`.)
 const API = process.env.API || 'http://localhost:4000';
@@ -58,7 +58,7 @@ if (process.env.ADMIN_EMAIL) {
   ok(/^\d{6}$/.test(wc.code), `admin created watch code ${wc.code}`);
   let wrongTier = false;
   try { await call('POST', `/content/${film.slug}/redeem`, { code: wc.code }, ''); } catch { wrongTier = true; }
-  ok(wrongTier, 'a ₹10 code is refused on a ₹20 film');
+  ok(wrongTier, 'a short film code is refused on a feature film');
   const unlocked = await call('POST', `/content/${shorts[0].slug}/redeem`, { code: wc.code }, '');
   ok(unlocked.videoUrl, 'code unlocks a short film without signing in');
   const again = await fetch(`${API}/api/content/${shorts[0].slug}/stream`, { headers: { 'X-Watch-Code': wc.code } });
@@ -80,15 +80,26 @@ if (process.env.ADMIN_EMAIL) {
   const r2 = await call('POST', '/bookings/redeem', { filmId: film2.id, code: bc.code });
   ok(r2.booking.status === 'confirmed' && r2.booking.tickets.length === 12, 'balance code confirms it with 12 tickets');
   await call('PUT', `/admin/films/${film2.id}`, { status: 'shooting', releaseDate: null }, admin.token);
+
+  // UCF Play launch switches every title from ₹2 to ₹20
+  await call('PUT', '/admin/play-launch', { launchAt: new Date(Date.now() + 864e5).toISOString() }, admin.token);
+  ok((await call('GET', '/pricing')).play.price === 2, 'still ₹2 the day before launch');
+  await call('PUT', '/admin/play-launch', { launchAt: new Date(Date.now() - 1000).toISOString() }, admin.token);
+  const live = await call('GET', '/content');
+  ok(live.every((c) => c.price === 20), 'every title is ₹20 after launch');
+  const lp = await call('POST', `/content/${film.slug}/purchase`);
+  ok(lp.order.amount === 2000, 'UCF Play order is ₹20 after launch');
+  await call('PUT', '/admin/play-launch', { launchAt: null }, admin.token);
 }
 
 const content = await call('GET', '/content');
 const series = content.find((c) => c.type === 'series');
-ok(series.price === 50 && !series.videoUrl, 'series costs ₹50 and hides its video URL');
+ok(series.price === 2 && !series.videoUrl, 'series costs ₹2 before launch and hides its video URL');
 let locked = false;
 try { await call('GET', `/content/${series.slug}/stream`); } catch { locked = true; }
 ok(locked, 'stream is locked before purchase');
 const p = await call('POST', `/content/${series.slug}/purchase`);
+ok(p.order.amount === 200, 'UCF Play order is ₹2');
 await call('POST', '/payments/verify', { orderId: p.order.orderId, paymentId: 'pay_mock3' });
 const stream = await call('GET', `/content/${series.slug}/stream`);
 ok(stream.episodes.length > 0, 'all episodes unlocked after paying');

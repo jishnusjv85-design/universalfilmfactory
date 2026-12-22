@@ -75,7 +75,7 @@ export function BookCard({ film }) {
         </button>
       )}
       <button className="btn btn--ghost btn--block" onClick={() => setMode('code')}>I have a booking code</button>
-      <small>Pay on WhatsApp by UPI. {film.bookingsCount ? `${film.bookingsCount.toLocaleString('en-IN')} people have pre-booked. ` : ''}Tickets work at any partner theatre near you.</small>
+      <small>{pricing.payOnline ? 'Pay by UPI, card, netbanking or wallet.' : 'Pay on WhatsApp by UPI.'} {film.bookingsCount ? `${film.bookingsCount.toLocaleString('en-IN')} people have pre-booked. ` : ''}Tickets work at any partner theatre near you.</small>
       {pay}
     </aside>
   );

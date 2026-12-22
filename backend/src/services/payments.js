@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import Razorpay from 'razorpay';
 import { config } from '../config.js';
+import { HttpError } from '../middleware/auth.js';
 import { Booking, Payment, Purchase, Film } from '../models/index.js';
 
 let rzp = null;
@@ -10,6 +11,15 @@ const gateway = () => {
 };
 
 export const isMock = () => config.paymentMode === 'mock';
+export const isTestGateway = () => isMock() || config.razorpay.keyId.startsWith('rzp_test_');
+
+/** Can this visitor pay on the site? If not, the site offers WhatsApp instead. */
+export function canPayOnline(user) {
+  if (isMock()) return config.allowMock;
+  if (!config.razorpay.keyId || !config.razorpay.keySecret) return false;
+  if (!isTestGateway()) return true;
+  return Boolean(user && (user.role === 'admin' || config.paymentTesters.includes(user.email)));
+}
 
 export const ticketCode = () =>
   'UCF-' + crypto.randomBytes(4).toString('hex').toUpperCase().replace(/(.{4})/, '$1-');
@@ -21,6 +31,7 @@ export const bookingRef = () => 'UCFB' + Date.now().toString(36).toUpperCase() +
  * Returns what the frontend needs to open Razorpay Checkout.
  */
 export async function createOrder({ user, purpose, refId, amount, description }) {
+  if (!canPayOnline(user)) throw new HttpError(409, 'Online payment is not available right now. Please pay on WhatsApp.');
   const receipt = `${purpose}_${refId}`.slice(0, 40);
   let orderId;
   if (isMock()) {
@@ -30,6 +41,7 @@ export async function createOrder({ user, purpose, refId, amount, description })
       amount: Math.round(amount * 100), // paise
       currency: 'INR',
       receipt,
+      payment_capture: true,
       notes: { purpose, refId: String(refId), userId: String(user.id) },
     });
     orderId = order.id;
@@ -47,7 +59,7 @@ export async function createOrder({ user, purpose, refId, amount, description })
 }
 
 export function verifyCheckoutSignature({ orderId, paymentId, signature }) {
-  if (isMock()) return true;
+  if (isMock()) return config.allowMock;
   const expected = crypto
     .createHmac('sha256', config.razorpay.keySecret)
     .update(`${orderId}|${paymentId}`)
@@ -90,7 +102,8 @@ export async function markPaid(orderId, paymentId) {
   if (!booking) return payment;
 
   booking.amountPaid += payment.amount;
-  if (payment.purpose === 'reservation') {
+  // A late reservation payment must not undo a confirmed booking
+  if (payment.purpose === 'reservation' && booking.status !== 'confirmed') {
     booking.status = 'reserved';
     booking.reservedAt = new Date();
   }

@@ -637,6 +637,11 @@ export function RateCard({ pricing }) {
           <p>{note}</p>
         </div>
       ))}
+      {pricing.play && !pricing.play.launched && (
+        <p className="muted" style={{ margin: 0, padding: '1rem 1.4rem' }}>
+          Pre-launch price. Every title goes to {inr(pricing.play.launchPrice)} {pricing.play.launchAt ? `on ${longDate(pricing.play.launchAt)}` : 'at launch'}.
+        </p>
+      )}
     </div>
   );
 }

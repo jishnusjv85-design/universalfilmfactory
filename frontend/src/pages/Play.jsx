@@ -31,11 +31,11 @@ export function PlayPage() {
         <div className="play-layout" style={{ marginBottom: '4rem' }}>
           <div>
             <h1 className="page-title">UCF Play</h1>
-            <p className="muted" style={{ fontSize: 'var(--t-md)' }}>Pay on WhatsApp, get a 6-digit watch code, and the title plays right here. No account, no subscription.</p>
+            <p className="muted" style={{ fontSize: 'var(--t-md)' }}>{pricing.payOnline ? 'Pay once for a title and it plays right here. No subscription.' : 'Pay on WhatsApp, get a 6-digit watch code, and the title plays right here. No account, no subscription.'}</p>
             <ol className="howto">
               <li>Choose a title and tap Unlock.</li>
-              <li>Pay on WhatsApp by UPI.</li>
-              <li>Enter the 6-digit code we send you.</li>
+              <li>{pricing.payOnline ? 'Sign in and pay by UPI, card, netbanking or wallet.' : 'Pay on WhatsApp by UPI.'}</li>
+              <li>{pricing.payOnline ? 'It plays straight away and stays in your library.' : 'Enter the 6-digit code we send you.'}</li>
             </ol>
           </div>
           <RateCard pricing={pricing} />
@@ -55,8 +55,8 @@ export function PlayPage() {
   );
 }
 
-/** Pay on WhatsApp, then enter the 6-digit watch code */
-function UnlockModal({ item, whatsapp, open, onClose, onUnlocked }) {
+/** Pay online, or on WhatsApp with a 6-digit watch code */
+function UnlockModal({ item, pricing, user, onPayOnline, open, onClose, onUnlocked }) {
   const kind = tierName(item.type);
   return (
     <PayCodeModal
@@ -64,13 +64,19 @@ function UnlockModal({ item, whatsapp, open, onClose, onUnlocked }) {
       onClose={onClose}
       amount={item.price}
       heading={`Watch ${item.title}`}
-      steps={[
+      onPayOnline={pricing.payOnline ? onPayOnline : undefined}
+      payLabel={user ? undefined : `Sign in to pay ${inr(item.price)}`}
+      testPayments={pricing.testPayments}
+      steps={pricing.payOnline ? [
+        `Pay ${inr(item.price)} by UPI, card, netbanking or wallet.`,
+        'The title plays here straight away and stays in your library.',
+      ] : [
         `Pay ${inr(item.price)} on WhatsApp by UPI.`,
         'We send you a 6-digit watch code.',
         `Enter it below. A code works on any one ${kind} at ${inr(item.price)}.`,
       ]}
       message={`Hi Universal Cinema Factory, I want to watch "${item.title}" (${TYPE_LABEL[item.type]}, ${inr(item.price)}) on UCF Play. Please share the payment details.`}
-      whatsapp={whatsapp}
+      whatsapp={pricing.whatsapp}
       onRedeem={async (code) => {
         const media = await api.redeem(item.slug, code);
         saveCode(item.slug, code);
@@ -82,7 +88,7 @@ function UnlockModal({ item, whatsapp, open, onClose, onUnlocked }) {
 
 export function TitlePage() {
   const { slug } = useParams();
-  const { user, toast } = useApp();
+  const { user, toast, unlock } = useApp();
   const pricing = usePricing();
   const [item, setItem] = useState(null);
   const [media, setMedia] = useState(null);
@@ -120,6 +126,17 @@ export function TitlePage() {
     toast(`Unlocked. Enjoy ${item.title}.`, 'success');
   };
 
+  const payOnline = async () => {
+    setUnlockOpen(false); // the payment window opens on its own
+    if (!(await unlock(item))) return;
+    try {
+      setMedia(await api.stream(slug));
+      setItem((x) => ({ ...x, owned: true }));
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  };
+
   if (error) return <div className="page-top section wrap"><h1 className="page-title">Not found</h1><p>{error}</p><Link className="btn" to="/play">Back to UCF Play</Link></div>;
   if (!item) return <div className="page-top wrap"><Loading /></div>;
 
@@ -138,7 +155,7 @@ export function TitlePage() {
               <Poster wide title={item.title} palette={item.palette} />
               <div className="locked__inner">
                 <h2 style={{ fontSize: 'var(--t-xl)' }}>{item.title}</h2>
-                <p>{item.type === 'series' ? `All ${item.episodeCount} episodes for ${inr(item.price)}` : `Watch for ${inr(item.price)}`}. Pay on WhatsApp, enter your code, watch.</p>
+                <p>{item.type === 'series' ? `All ${item.episodeCount} episodes for ${inr(item.price)}` : `Watch for ${inr(item.price)}`}. {pricing.payOnline ? 'Pay once and it plays here.' : 'Pay on WhatsApp, enter your code, watch.'}</p>
                 <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center' }}>
                   <button className="btn btn--bulb" onClick={() => setUnlockOpen(true)}>Unlock for {inr(item.price)}</button>
                   <button className="btn" onClick={() => setUnlockOpen(true)}>I have a code</button>
@@ -176,7 +193,7 @@ export function TitlePage() {
           <Link to="/play" className="btn btn--ghost" style={{ paddingLeft: 0 }}>Back to UCF Play</Link>
         </div>
       </div>
-      <UnlockModal item={item} whatsapp={pricing.whatsapp} open={unlockOpen} onClose={() => setUnlockOpen(false)} onUnlocked={unlocked} />
+      <UnlockModal item={item} pricing={pricing} user={user} onPayOnline={payOnline} open={unlockOpen} onClose={() => setUnlockOpen(false)} onUnlocked={unlocked} />
       <VideoModal video={trailer} onClose={() => setTrailer(null)} />
     </div>
   );

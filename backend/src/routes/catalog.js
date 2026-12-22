@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { config } from '../config.js';
 import rateLimit from 'express-rate-limit';
 import { Content, Film, GalleryItem, Purchase, Booking, WatchCode, Payment } from '../models/index.js';
+import { playPrice, publicPricing } from '../services/pricing.js';
 import { ah, optionalAuth, requireAuth } from '../middleware/auth.js';
 
 const r = Router();
@@ -14,7 +14,7 @@ const activePurchase = (userId, contentId) =>
   });
 
 /* Public pricing so the UI never hard-codes amounts */
-r.get('/pricing', (_req, res) => res.json({ ...config.pricing, whatsapp: config.whatsappNumber }));
+r.get('/pricing', optionalAuth, ah(async (req, res) => res.json(await publicPricing(req.user))));
 
 const media = (c) => ({ type: c.type, videoUrl: c.videoUrl, episodes: c.type === 'series' ? c.episodes : [] });
 const TIER_NAME = { short: 'short film', film: 'feature film', series: 'web series' };
@@ -64,14 +64,15 @@ r.get('/content', optionalAuth, ah(async (req, res) => {
     const ps = await Purchase.find({ user: req.user.id });
     owned = new Set(ps.filter((p) => !p.expiresAt || p.expiresAt > new Date()).map((p) => String(p.content)));
   }
-  res.json(items.map((c) => ({ ...c.toJSON(), price: config.pricing.content[c.type], owned: owned.has(c.id) })));
+  const price = await playPrice();
+  res.json(items.map((c) => ({ ...c.toJSON(), price, owned: owned.has(c.id) })));
 }));
 
 r.get('/content/:slug', optionalAuth, ah(async (req, res) => {
   const c = await Content.findOne({ slug: req.params.slug, published: true });
   if (!c) return res.status(404).json({ error: 'Title not found.' });
   const owned = req.user ? Boolean(await activePurchase(req.user.id, c.id)) : false;
-  res.json({ ...c.toJSON(), price: config.pricing.content[c.type], owned });
+  res.json({ ...c.toJSON(), price: await playPrice(), owned });
 }));
 
 /* Paid playback — media URLs only for owners, admins, or a valid watch code for this title */
@@ -84,7 +85,7 @@ r.get('/content/:slug/stream', optionalAuth, ah(async (req, res) => {
     if (wc) return res.json(media(c));
   }
   const owned = req.user && (req.user.role === 'admin' || (await activePurchase(req.user.id, c.id)));
-  if (!owned) return res.status(402).json({ error: `Unlock this ${TIER_NAME[c.type]} for ₹${config.pricing.content[c.type]} to watch.` });
+  if (!owned) return res.status(402).json({ error: `Unlock this ${TIER_NAME[c.type]} for ₹${await playPrice()} to watch.` });
   res.json(media(c));
 }));
 
@@ -100,11 +101,12 @@ r.post('/content/:slug/redeem', redeemLimit, optionalAuth, ah(async (req, res) =
   if (wc.purpose !== 'play')
     return res.status(400).json({ error: "This is a pre-booking code. Enter it on the film's page under Pre-book." });
   if (wc.tier !== c.type)
-    return res.status(400).json({ error: `This code is for a ₹${config.pricing.content[wc.tier]} ${TIER_NAME[wc.tier]}. Use it on any ${TIER_NAME[wc.tier]}.` });
+    return res.status(400).json({ error: `This code is for a ${TIER_NAME[wc.tier]}. Use it on any ${TIER_NAME[wc.tier]}.` });
   if (wc.status === 'used' && String(wc.content?._id) !== c.id)
     return res.status(409).json({ error: `This code has already been used for "${wc.content?.title || 'another title'}".` });
 
   if (wc.status === 'unused') {
+    const amount = await playPrice();
     // Atomic claim so one code cannot unlock two titles at the same moment
     const claimed = await WatchCode.findOneAndUpdate(
       { _id: wc.id, status: 'unused' },
@@ -114,12 +116,12 @@ r.post('/content/:slug/redeem', redeemLimit, optionalAuth, ah(async (req, res) =
     if (!claimed) return res.status(409).json({ error: 'This code was just used. Ask us for a new one on WhatsApp.' });
     if (req.user) {
       await Payment.create({
-        user: req.user.id, purpose: 'content', refId: c.id, amount: config.pricing.content[c.type],
+        user: req.user.id, purpose: 'content', refId: c.id, amount,
         orderId: `wa_${code}_${Date.now()}`, provider: 'whatsapp', status: 'paid', appliedAt: new Date(),
       });
     }
     if (req.user && !(await activePurchase(req.user.id, c.id))) {
-      await Purchase.create({ user: req.user.id, content: c.id, amount: config.pricing.content[c.type] });
+      await Purchase.create({ user: req.user.id, content: c.id, amount });
     }
   }
   res.json({ ok: true, ...media(c) });

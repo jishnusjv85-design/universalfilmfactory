@@ -23,8 +23,10 @@ The two are deployed separately. The frontend only needs one variable, `VITE_API
 | After the release date is set, new visitors can also pay **₹1,000 in one go**. | `bookings.js` (`payFull`) |
 | Theatre staff admit a ticket by code (Studio admin → *Admit tickets*). Each code works once. A `theatre` role can do this without full admin access. | `routes/admin.js` → `tickets/redeem` |
 | UCF Play: short ₹10, film ₹20, series ₹50 (all episodes). The video URL is **never sent** to the browser until the title is unlocked. | `routes/catalog.js` → `/content/:slug/stream` |
-| **Pre-booking is paid on WhatsApp too**: *Reserve for ₹100*, *Pay ₹1,000* and the ₹900 balance in *My tickets* open a pre-filled WhatsApp chat; the studio creates a booking code for that film in Studio admin → *Payment codes*, and the signed-in customer enters it on the film page (*I have a booking code*). ₹100 → reserved; ₹900 or ₹1,000 → 12 tickets issued. Codes are tied to one film, used once, and a balance code only works after the release date is set. | `routes/bookings.js` → `/bookings/redeem` |
-| UCF Play is paid **on WhatsApp**: the viewer taps *Pay on WhatsApp* (opens a chat with `WHATSAPP_NUMBER`, message pre-filled), pays by UPI, and the studio sends a **6-digit watch code** created in Studio admin → *Payment codes*. The code works on any one title at its price, keeps working on that title on that device, and can't be reused on another. No account needed. Code attempts are limited to 10 per 15 minutes per IP. | `routes/catalog.js` → `/content/:slug/redeem`, `routes/admin.js` → `/admin/codes` |
+| **Payments go through Razorpay** once the keys are set: ₹100 reservation, ₹900 balance, ₹1,000 full pre-booking and every UCF Play title. Customers sign in first. Without keys (or with test keys, for anyone who is not an admin or in `PAYMENT_TESTERS`) the site falls back to WhatsApp and codes. | `services/payments.js` → `canPayOnline` |
+| **UCF Play price**: every title is ₹2 until the launch date set in Studio admin → *UCF Play*, then ₹20. | `services/pricing.js` |
+| **WhatsApp fallback for pre-booking**: *Reserve for ₹100*, *Pay ₹1,000* and the ₹900 balance in *My tickets* open a pre-filled WhatsApp chat; the studio creates a booking code for that film in Studio admin → *Payment codes*, and the signed-in customer enters it on the film page (*I have a booking code*). ₹100 → reserved; ₹900 or ₹1,000 → 12 tickets issued. Codes are tied to one film, used once, and a balance code only works after the release date is set. | `routes/bookings.js` → `/bookings/redeem` |
+| **WhatsApp fallback for UCF Play**: the viewer taps *Pay on WhatsApp* (opens a chat with `WHATSAPP_NUMBER`, message pre-filled), pays by UPI, and the studio sends a **6-digit watch code** created in Studio admin → *Payment codes*. The code works on any one title of its type, keeps working on that title on that device, and can't be reused on another. No account needed. Code attempts are limited to 10 per 15 minutes per IP. | `routes/catalog.js` → `/content/:slug/redeem`, `routes/admin.js` → `/admin/codes` |
 | Every price is set in env vars on the server; the UI reads them from `/api/pricing`. | `backend/.env` |
 
 Payments are idempotent: the effect (reserve / issue tickets / unlock) is applied once, whether it arrives from the checkout callback or the Razorpay webhook.
@@ -36,7 +38,7 @@ Payments are idempotent: the effect (reserve / issue tickets / unlock) is applie
 ```bash
 # backend (needs MongoDB on 27017, or use docker compose below)
 cd backend
-cp .env.example .env          # PAYMENT_MODE=mock is fine for local testing
+cp .env.example .env          # for local testing: PAYMENT_MODE=mock and ALLOW_MOCK_PAYMENTS=true
 npm install
 npm run seed                  # demo films, UCF Play titles, gallery
 npm run dev                   # http://localhost:4000/api/health
@@ -108,7 +110,7 @@ Fine for launch traffic. Move to Option A if you need long-running jobs (notific
 
 ### Check a deployment
 
-With `PAYMENT_MODE=mock`, run the end-to-end check (registers a user, reserves, confirms a release, pays the balance, issues and redeems a ticket, buys a series):
+With `PAYMENT_MODE=mock` and `ALLOW_MOCK_PAYMENTS=true` (never on the live server), run the end-to-end check (registers a user, reserves, confirms a release, pays the balance, issues and redeems a ticket, buys a series):
 
 ```bash
 API=https://api.yourdomain.com ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=... node smoke-test.mjs
@@ -121,7 +123,7 @@ Then switch `PAYMENT_MODE=razorpay`.
 ## 5. Razorpay
 
 1. Dashboard → **Account & Settings → API keys** → generate. Put them in `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`. Start with **test** keys.
-2. Dashboard → **Webhooks** → add `https://api.yourdomain.com/api/payments/webhook`, events `payment.captured` and `order.paid`, and set a secret → `RAZORPAY_WEBHOOK_SECRET`.
+2. Dashboard → **Webhooks** → add `https://universalcinemafactory.com/api/payments/webhook`, events `payment.captured` and `order.paid`, and set a secret → `RAZORPAY_WEBHOOK_SECRET`.
 3. Set `PAYMENT_MODE=razorpay` and restart.
 
 UPI, cards, netbanking and wallets all work through the standard Checkout.

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { Booking, Content, Film, GalleryItem, Payment, Purchase, User, WatchCode } from '../models/index.js';
+import { setPlayLaunch } from '../services/pricing.js';
 import { ah, requireRole } from '../middleware/auth.js';
 
 const r = Router();
@@ -86,6 +87,14 @@ r.get('/bookings', ah(async (req, res) => {
     .sort({ createdAt: -1 })
     .limit(500);
   res.json(rows);
+}));
+
+/* UCF Play launch: the price goes from pre-launch to full at this moment. launchAt null = not launched. */
+r.put('/play-launch', ah(async (req, res) => {
+  const raw = req.body?.launchAt ?? null;
+  const date = raw === null ? null : new Date(raw);
+  if (date && Number.isNaN(date.getTime())) return res.status(400).json({ error: 'Choose a valid launch date and time.' });
+  res.json(await setPlayLaunch(date));
 }));
 
 /* ---------- Watch codes for UCF Play (sold on WhatsApp) ---------- */

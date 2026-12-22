@@ -80,11 +80,17 @@ export function AppProvider({ children }) {
           handler: (r) => resolve({ orderId: r.razorpay_order_id, paymentId: r.razorpay_payment_id, signature: r.razorpay_signature }),
           modal: { ondismiss: () => reject(new Error('Payment cancelled. You have not been charged.')) },
         });
-        rzp.on('payment.failed', (r) => reject(new Error(r.error?.description || 'Payment failed. You have not been charged.')));
+        // On a failed attempt Razorpay shows the reason and lets the customer retry in the same window
         rzp.open();
       });
     }
-    return api.verifyPayment(result);
+    try {
+      return await api.verifyPayment(result);
+    } catch (e) {
+      // Money may have been taken: never say otherwise. The Razorpay webhook applies it if this call was lost.
+      if (order.mock) throw e;
+      throw new Error(`We received your payment but could not confirm it yet. Check My tickets in a few minutes, or message us on WhatsApp with payment ID ${result.paymentId}.`);
+    }
   };
 
   const closeMock = (paid) => {
@@ -97,10 +103,11 @@ export function AppProvider({ children }) {
   /** Pre-book a film: ₹100 reservation (or ₹1000 at once after the release date is set) */
   const prebook = async (film, payFull = false) => {
     if (!requireUser()) return false;
+    const name = film.comingSoon ? 'our next film' : film.title;
     try {
       const { order } = await api.createBooking(film.id, payFull);
       await checkout(order);
-      toast(payFull ? `Booked. Your 12 tickets for ${film.title} are in your account.` : `Reserved. Your seat for ${film.title} is held.`, 'success');
+      toast(payFull ? `Booked. Your 12 tickets for ${name} are in your account.` : `Reserved. Your place for ${name} is saved in My tickets.`, 'success');
       navigate('/account');
       return true;
     } catch (e) {

@@ -167,6 +167,10 @@ const gallerySchema = new Schema(
   opts
 );
 
+/* ---------- Site settings (one row per key) ---------- */
+const settingSchema = new Schema({ key: { type: String, required: true, unique: true }, date: Date }, opts);
+
+export const Setting = models.Setting || model('Setting', settingSchema);
 export const User = models.User || model('User', userSchema);
 export const Film = models.Film || model('Film', filmSchema);
 export const Booking = models.Booking || model('Booking', bookingSchema);

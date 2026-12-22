@@ -6,11 +6,11 @@ import { inr, longDate } from '../lib/format.js';
 import PayCodeModal from './PayCodeModal.jsx';
 
 /**
- * Pre-booking paid on WhatsApp.
+ * Pre-booking payment: Razorpay when online payment is on, otherwise WhatsApp and a booking code.
  * mode: "reservation" (₹100) | "full" (₹1000) | "balance" (₹900, needs booking) | "code" (just enter a code)
  */
 export default function PrebookPay({ film, mode, booking, open, onClose, onDone }) {
-  const { user, toast } = useApp();
+  const { user, toast, prebook, payBalance } = useApp();
   const pricing = usePricing();
   const navigate = useNavigate();
   const location = useLocation();
@@ -64,16 +64,35 @@ export default function PrebookPay({ film, mode, booking, open, onClose, onDone 
     },
   }[mode || 'code'];
 
+  const online = pricing.payOnline && mode && mode !== 'code';
+  const onlineSteps = {
+    reservation: [
+      `Pay ${inr(pricing.reservation)} by UPI, card, netbanking or wallet.`,
+      'Your reservation appears in My tickets straight away.',
+      `You pay the ${inr(pricing.balance)} balance when the release date is announced.`,
+    ],
+    full: [`Pay ${inr(total)} by UPI, card, netbanking or wallet.`, `Your ${n} tickets appear in My tickets straight away.`],
+    balance: [`Pay ${inr(cfg.amount)} by UPI, card, netbanking or wallet.`, `Your ${n} tickets are issued straight away.`],
+  }[mode];
+  const payOnline = async () => {
+    onClose(); // the payment window opens on its own
+    const paid = mode === 'balance' ? await payBalance(booking) : await prebook(film, mode === 'full');
+    if (paid) onDone?.();
+  };
+
   return (
     <PayCodeModal
+      onPayOnline={online ? payOnline : undefined}
+      payLabel={user ? undefined : `Sign in to pay ${inr(cfg.amount)}`}
+      testPayments={pricing.testPayments}
       open={open}
       onClose={onClose}
       amount={cfg.amount}
       heading={cfg.heading}
-      steps={cfg.steps}
+      steps={online ? onlineSteps : cfg.steps}
       message={cfg.message}
       whatsapp={pricing.whatsapp}
-      codeLabel={mode === 'code' ? 'Booking code' : 'Already paid? Enter your code'}
+      codeLabel={mode === 'code' ? 'Booking code' : online ? 'Have a booking code?' : 'Already paid? Enter your code'}
       signInFirst={!user}
       onSignIn={() => navigate('/signin', { state: { from: location.pathname } })}
       onRedeem={async (code) => {

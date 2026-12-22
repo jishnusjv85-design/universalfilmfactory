@@ -4,7 +4,7 @@ import { api } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
 import { STATUS, TYPE_LABEL, inr, longDate } from '../lib/format.js';
 import { Loading } from '../components/ui.jsx';
-import { usePricing } from '../lib/usePricing.js';
+import { refreshPricing, usePricing } from '../lib/usePricing.js';
 import { tierName, whatsappLink } from '../lib/watchCodes.js';
 
 /* ---------- Field schemas for each editable collection ---------- */
@@ -447,6 +447,44 @@ function PaymentCodes() {
   );
 }
 
+/** Every UCF Play title moves from the pre-launch price to the full price at this moment */
+function PlayLaunch() {
+  const { toast } = useApp();
+  const { play } = usePricing();
+  const [at, setAt] = useState('');
+  const [busy, setBusy] = useState(false);
+  const save = async (launchAt, message) => {
+    setBusy(true);
+    try {
+      await api.admin.setPlayLaunch(launchAt);
+      refreshPricing();
+      toast(message, 'success');
+      setAt('');
+    } catch (e) {
+      toast(e.message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const when = play.launchAt && new Date(play.launchAt).toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' });
+  return (
+    <form className="editor form" style={{ marginTop: 0 }} onSubmit={(e) => { e.preventDefault(); save(new Date(at).toISOString(), 'Launch date saved.'); }}>
+      <h3>Price: {inr(play.price)} for every title</h3>
+      <p className="muted" style={{ margin: 0 }}>
+        {play.launched ? `Launched on ${when}.` : when ? `Changes to ${inr(play.launchPrice)} on ${when}.` : `Stays at ${inr(play.price)} until you set a launch date or launch now. Then it changes to ${inr(play.launchPrice)}.`}
+      </p>
+      {!play.launched && (
+        <div className="field"><label htmlFor="play-launch">Launch date and time</label><input id="play-launch" type="datetime-local" required value={at} onChange={(e) => setAt(e.target.value)} /></div>
+      )}
+      <div className="row-actions">
+        {!play.launched && <button className="btn btn--bulb" disabled={busy}>Save launch date</button>}
+        {!play.launched && <button type="button" className="btn" disabled={busy} onClick={() => window.confirm(`Launch now and charge ${inr(play.launchPrice)} for every title?`) && save(new Date().toISOString(), `Launched. Every title is now ${inr(play.launchPrice)}.`)}>Launch now</button>}
+        {play.launchAt && <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => save(null, `Back to the pre-launch price, ${inr(play.prelaunchPrice)}.`)}>{play.launched ? `Go back to ${inr(play.prelaunchPrice)}` : 'Clear launch date'}</button>}
+      </div>
+    </form>
+  );
+}
+
 const TABS = ['Overview', 'Payment codes', 'Films', 'UCF Play', 'Gallery', 'Bookings', 'Admit tickets'];
 
 export default function AdminPage() {
@@ -469,6 +507,7 @@ export default function AdminPage() {
             columns={[[(r) => <strong>{r.title}</strong>, 'Title'], [(r) => STATUS[r.status]?.label, 'Stage'], [(r) => (r.releaseDate ? longDate(r.releaseDate) : 'Not set'), 'Release'], [(r) => (r.prebookOpen ? 'Open' : 'Closed'), 'Pre-booking']]}
             extraActions={(r, reload) => <ConfirmRelease film={r} onDone={reload} />} />
         )}
+        {tab === 'UCF Play' && <PlayLaunch />}
         {tab === 'UCF Play' && (
           <Collection entity="content" label="Title" fields={CONTENT_FIELDS}
             columns={[[(r) => <strong>{r.title}</strong>, 'Title'], [(r) => TYPE_LABEL[r.type], 'Type'], [(r) => r.duration, 'Length'], [(r) => (r.published ? 'Live' : 'Hidden'), 'Visibility']]} />

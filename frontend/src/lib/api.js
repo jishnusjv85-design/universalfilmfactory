@@ -62,6 +62,7 @@ const liveApi = {
     update: (entity, id, body) => http('PUT', `/admin/${entity}/${id}`, body),
     remove: (entity, id) => http('DELETE', `/admin/${entity}/${id}`),
     confirmRelease: (id, releaseDate) => http('POST', `/admin/films/${id}/confirm-release`, { releaseDate }),
+    setPlayLaunch: (launchAt) => http('PUT', '/admin/play-launch', { launchAt }),
     bookings: () => http('GET', '/admin/bookings'),
     redeem: (code, theatre) => http('POST', '/admin/tickets/redeem', { code, theatre }),
     codes: (status) => http('GET', `/admin/codes${status ? `?status=${status}` : ''}`),

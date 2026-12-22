@@ -88,7 +88,7 @@ function BookingCard({ b, onChanged }) {
       {b.status === 'reserved' && (
         balanceOpen ? (
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-            <button className="btn btn--bulb" onClick={() => setPaying(true)}>Pay {inr(total - b.amountPaid)} on WhatsApp and get {pricing.ticketsPerBooking} tickets</button>
+            <button className="btn btn--bulb" onClick={() => setPaying(true)}>Pay {inr(total - b.amountPaid)} and get {pricing.ticketsPerBooking} tickets</button>
             <PrebookPay film={b.film} mode="balance" booking={b} open={paying} onClose={() => setPaying(false)} onDone={onChanged} />
             <span className="muted">Releases {longDate(b.film.releaseDate)}</span>
           </div>

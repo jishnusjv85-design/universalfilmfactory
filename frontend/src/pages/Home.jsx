@@ -58,8 +58,8 @@ export default function Home() {
           <div>
             <h2 id="play-h" style={{ marginBottom: '1.25rem' }}>UCF Play</h2>
             <p className="muted" style={{ fontSize: 'var(--t-md)' }}>
-              Our short films, features and web series, streaming on this site. Pay on WhatsApp, get a 6-digit watch code, and press play.
-              No account, no monthly plan.
+              Our short films, features and web series, streaming on this site.{' '}
+              {pricing.payOnline ? 'Pay once for a title and press play. No monthly plan.' : 'Pay on WhatsApp, get a 6-digit watch code, and press play. No account, no monthly plan.'}
             </p>
             <Link to="/play" className="btn btn--light" style={{ marginTop: '1rem' }}>Browse UCF Play</Link>
           </div>

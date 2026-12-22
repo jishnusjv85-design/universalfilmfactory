@@ -8,9 +8,16 @@ import seed from './seed-data.json';
 const KEY = 'ucf-demo-db-v1';
 const PRICING = {
   reservation: 100, balance: 900, ticketsPerBooking: 12,
-  content: { short: 10, film: 20, series: 50 },
   whatsapp: (import.meta.env.VITE_WHATSAPP_NUMBER || '918075005115').replace(/\D/g, ''),
 };
+const PLAY = { prelaunch: 2, launched: 20 };
+// Same rule as the server: pre-launch price until the launch date set in Studio admin
+const playPricing = () => {
+  const launchAt = load().playLaunchAt || null;
+  const launched = Boolean(launchAt && new Date(launchAt) <= new Date());
+  return { price: launched ? PLAY.launched : PLAY.prelaunch, prelaunchPrice: PLAY.prelaunch, launchPrice: PLAY.launched, launched, launchAt };
+};
+const playPrice = () => playPricing().price;
 const TIER_NAME = { short: 'short film', film: 'feature film', series: 'web series' };
 const id = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
@@ -139,7 +146,10 @@ function populateBooking(db, b) {
 }
 
 export const demoApi = {
-  async pricing() { return PRICING; },
+  async pricing() {
+    const play = playPricing();
+    return { ...PRICING, play, content: { short: play.price, film: play.price, series: play.price }, payOnline: true, testPayments: true };
+  },
   async films() {
     await wait(150);
     const db = load();
@@ -162,13 +172,13 @@ export const demoApi = {
     return db.content
       .filter((c) => c.published && (!type || c.type === type))
       .sort((a, b) => a.order - b.order)
-      .map((c) => ({ ...strip(c), price: PRICING.content[c.type], owned: !!u && db.purchases.some((p) => p.user === u.id && p.content === c.id) }));
+      .map((c) => ({ ...strip(c), price: playPrice(), owned: !!u && db.purchases.some((p) => p.user === u.id && p.content === c.id) }));
   },
   async contentItem(slug) {
     const db = load();
     const c = db.content.find((x) => x.slug === slug) || fail(404, 'Title not found.');
     const u = currentUser(db);
-    return { ...strip(c), price: PRICING.content[c.type], owned: !!u && db.purchases.some((p) => p.user === u.id && p.content === c.id) };
+    return { ...strip(c), price: playPrice(), owned: !!u && db.purchases.some((p) => p.user === u.id && p.content === c.id) };
   },
   async stream(slug, watchCode) {
     const db = load();
@@ -177,7 +187,7 @@ export const demoApi = {
     if (watchCode && db.codes.some((k) => k.code === watchCode && k.status === 'used' && k.content === c.id)) return media;
     const u = currentUser(db);
     if (!u || (u.role !== 'admin' && !db.purchases.some((p) => p.user === u.id && p.content === c.id)))
-      fail(402, `Unlock this ${TIER_NAME[c.type]} for ₹${PRICING.content[c.type]} to watch.`);
+      fail(402, `Unlock this ${TIER_NAME[c.type]} for ₹${playPrice()} to watch.`);
     return media;
   },
   async redeem(slug, raw) {
@@ -188,7 +198,7 @@ export const demoApi = {
     const c = db.content.find((x) => x.slug === slug) || fail(404, 'Title not found.');
     const k = db.codes.find((x) => x.code === code) || fail(400, 'That code is not valid. Check the 6 digits and try again.');
     if ((k.purpose || 'play') !== 'play') fail(400, "This is a pre-booking code. Enter it on the film's page under Pre-book.");
-    if (k.tier !== c.type) fail(400, `This code is for a ₹${PRICING.content[k.tier]} ${TIER_NAME[k.tier]}. Use it on any ${TIER_NAME[k.tier]}.`);
+    if (k.tier !== c.type) fail(400, `This code is for a ${TIER_NAME[k.tier]}. Use it on any ${TIER_NAME[k.tier]}.`);
     if (k.status === 'used' && k.content !== c.id) {
       const t = db.content.find((x) => x.id === k.content);
       fail(409, `This code has already been used for "${t?.title || 'another title'}".`);
@@ -197,8 +207,8 @@ export const demoApi = {
       const u = currentUser(db);
       Object.assign(k, { status: 'used', content: c.id, usedAt: new Date().toISOString(), user: u?.id });
       if (u && !db.purchases.some((p) => p.user === u.id && p.content === c.id))
-        db.purchases.push({ id: id(), user: u.id, content: c.id, amount: PRICING.content[c.type], createdAt: new Date().toISOString() });
-      if (u) db.payments.push({ id: id(), user: u.id, purpose: 'content', refId: c.id, amount: PRICING.content[c.type], orderId: 'wa_' + code, status: 'paid', provider: 'whatsapp' });
+        db.purchases.push({ id: id(), user: u.id, content: c.id, amount: playPrice(), createdAt: new Date().toISOString() });
+      if (u) db.payments.push({ id: id(), user: u.id, purpose: 'content', refId: c.id, amount: playPrice(), orderId: 'wa_' + code, status: 'paid', provider: 'whatsapp' });
       save(db);
     }
     return { ok: true, type: c.type, videoUrl: c.videoUrl, episodes: c.episodes || [] };
@@ -312,7 +322,7 @@ export const demoApi = {
     const u = needUser(db);
     const c = db.content.find((x) => x.slug === slug) || fail(404, 'Title not found.');
     if (db.purchases.some((p) => p.user === u.id && p.content === c.id)) fail(409, 'You already own this title.');
-    const o = order(db, u, 'content', c.id, PRICING.content[c.type], `${c.title} (${c.type})`);
+    const o = order(db, u, 'content', c.id, playPrice(), `${c.title} (${c.type})`);
     save(db);
     return { order: o };
   },
@@ -392,6 +402,12 @@ export const demoApi = {
       save(db);
       return { film: f, awaitingBalance: db.bookings.filter((b) => b.film === f.id && b.status === 'reserved').length };
     },
+    async setPlayLaunch(launchAt) {
+      const db = load(); needAdmin(db);
+      db.playLaunchAt = launchAt;
+      save(db);
+      return playPricing();
+    },
     async bookings() {
       const db = load(); needAdmin(db);
       return db.bookings.filter((b) => b.status !== 'pending').reverse().map((b) => {
@@ -413,7 +429,7 @@ export const demoApi = {
     async createCodes({ purpose = 'play', tier, film, count = 1, customer, note }) {
       await wait(200);
       const db = load(); needAdmin(db);
-      if (purpose === 'play' && !PRICING.content[tier]) fail(400, 'Choose short, film or series.');
+      if (purpose === 'play' && !TIER_NAME[tier]) fail(400, 'Choose short, film or series.');
       if (purpose !== 'play' && !db.films.some((f) => f.id === film)) fail(400, 'Choose the film this pre-booking is for.');
       const fields = purpose === 'play' ? { purpose, tier } : { purpose, film };
       const n = Math.min(Math.max(Number(count) || 1, 1), 50);
